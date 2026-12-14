@@ -1,2028 +1,1849 @@
 <!DOCTYPE html>
-<html lang="bn" class="dark">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>টিকেটের হিসাব খাতা</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Bengali"', '"Hind Siliguri"', 'sans-serif'],
-          },
-          colors: {
-            appBg: '#141515',
-            cardBg: '#1e1f1f',
-            cardBorder: '#2e3030',
-            inputBg: '#222323',
-            inputBorder: '#353737',
-            tabInactive: '#252626',
-            tabBorder: '#383939',
-            mint: '#73b89e',
-            mintHover: '#63a78d',
-            mintDarkText: '#111815',
-            labelGray: '#9ca3af',
-          }
-        }
-      }
-    }
-  </script>
   <style>
+    :root {
+      --bg-main: #0f1110;
+      --bg-card: #181b1a;
+      --bg-input: #202423;
+      --border: #2c312f;
+      --text-main: #e8ecea;
+      --text-muted: #98a29e;
+      --accent: #73b89b;
+      --accent-dark: #55967b;
+      --green: #69c996;
+      --amber: #e3a84b;
+      --red: #e56b6f;
+    }
+
     * {
       box-sizing: border-box;
-    }
-    body {
-      background-color: #141515;
-      color: #f3f4f6;
-      font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
       margin: 0;
       padding: 0;
-      -webkit-font-smoothing: antialiased;
     }
-    /* Custom dark date picker icon styling */
-    input[type="date"] {
-      color-scheme: dark;
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif, "Noto Sans Bengali";
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 18px 14px 48px;
     }
-    input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(0.85);
+
+    .app-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #f3f6f4;
+    }
+
+    .ticket-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 22px;
+      background: #e8b948;
+      color: #161817;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: #464e4b;
+      background: #272c2a;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0e1713;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #84c7ab;
+    }
+
+    .btn-danger {
+      background: rgba(229, 107, 111, 0.14);
+      color: #ff8c90;
+      border-color: rgba(229, 107, 111, 0.35);
+    }
+
+    /* Daily Date Bar */
+    .daily-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .daily-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-picker-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-picker-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
-    /* Subtle custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #0f1714;
     }
-    ::-webkit-scrollbar-track {
-      background: #141515;
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #353737;
-      border-radius: 9999px;
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.15s ease;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #73b89e;
+
+    .tab-btn:hover {
+      border-color: #464e4b;
     }
-    /* Custom Calendar Double-Ring Selected Date matching image_b32024.png */
-    .cal-selected-day {
-      background-color: #3f51b5;
-      color: #ffffff !important;
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0e1613;
+      border-color: var(--accent);
+    }
+
+    /* Card / Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Summary Grid */
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stats-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-box.highlight-profit {
+      border-color: rgba(115, 184, 155, 0.55);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .stat-value.neutral {
+      color: var(--text-main);
+    }
+
+    .stat-value.due {
+      color: var(--amber);
+    }
+
+    /* Form Fields */
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .input,
+    select.input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus,
+    select.input:focus {
+      border-color: var(--accent);
+    }
+
+    .calc-preview {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 6px 0 12px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0e1613;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: #84c7ab;
+    }
+
+    /* Filter & Search Bar */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row .input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .filter-row select.input {
+      width: auto;
+      min-width: 170px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--text-muted);
       font-weight: 600;
+    }
+
+    .empty-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    /* Custom Calendar Popup (Image 4 style) */
+    .cal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 14px;
+    }
+
+    .cal-backdrop.open {
+      display: flex;
+    }
+
+    .cal-popup {
+      width: 310px;
+      background: #ffffff;
+      color: #22252a;
+      border-radius: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      padding: 16px;
+      user-select: none;
+    }
+
+    .cal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month-select {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f242b;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    .cal-month-select:hover {
+      background: #f0f2f6;
+    }
+
+    .cal-nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-arrow {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #4a5260;
+      font-size: 16px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .cal-arrow:hover {
+      background: #eef1f6;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      color: #7b8494;
+      margin-bottom: 8px;
+    }
+
+    .cal-month-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6f7785;
+      margin-bottom: 8px;
+      padding-left: 6px;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-day {
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: #2b303a;
+      font-size: 13px;
+      border-radius: 50%;
+      cursor: pointer;
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      width: 34px;
     }
-    .cal-selected-day::after {
-      content: '';
+
+    .cal-day:hover:not(:disabled) {
+      background: #e9eef8;
+    }
+
+    .cal-day.selected {
+      background: #3f51b5;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .cal-day.has-data::after {
+      content: "";
       position: absolute;
-      inset: -3px;
-      border-radius: 9999px;
-      border: 1.5px solid #3f51b5;
-      pointer-events: none;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #3f51b5;
     }
+
+    .cal-day.selected.has-data::after {
+      background: #ffffff;
+    }
+
+    .cal-day:disabled {
+      color: transparent;
+      cursor: default;
+    }
+
+    /* Spreadsheet Print Sheet (Image 15/16 style) */
+    .print-sheet {
+      display: none;
+      background: #ffffff;
+      color: #111111;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .sheet-table {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .sheet-table td,
+    .sheet-table th {
+      border: 1px solid #d4d7dd;
+      padding: 5px 10px;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    .sheet-date-hdr {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .sheet-profit-hdr {
+      font-weight: 700;
+      color: #d62828 !important;
+      text-align: center;
+    }
+
+    .sheet-amt {
+      color: #154c9e !important;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .sheet-profit {
+      color: #d62828 !important;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sheet-code {
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .sheet-label {
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .sheet-total-row td {
+      background-color: #ffff00 !important;
+      font-weight: 700;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    @media (max-width: 760px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid-4,
+      .form-grid-3,
+      .stats-grid-6 {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid-4,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media print {
       body {
         background: #ffffff !important;
         color: #000000 !important;
+        padding: 0 !important;
       }
-      .no-print {
+      .app-container,
+      .cal-backdrop {
         display: none !important;
       }
-      .print-card {
-        background: #ffffff !important;
-        border: 1px solid #cccccc !important;
-        color: #000000 !important;
+      .print-sheet {
+        display: block !important;
+        width: 100% !important;
+      }
+      .sheet-table {
+        max-width: 100% !important;
       }
     }
   </style>
 </head>
-<body class="min-h-screen bg-appBg text-gray-100 flex flex-col items-center py-5 px-3 sm:px-5">
-
-  <!-- Main Centered Container -->
-  <div class="w-full max-w-[780px] flex flex-col gap-4">
-
-    <!-- Top App Header -->
-    <header class="flex items-center justify-between pt-1 pb-0.5">
-      <div class="flex items-center gap-2.5">
-        <!-- Ticket SVG Icon matching screenshot -->
-        <div class="w-8 h-6 rounded-[5px] bg-[#eab308] flex items-center justify-center relative shadow-sm shrink-0">
-          <div class="w-1.5 h-2.5 bg-appBg rounded-r-full absolute left-0"></div>
-          <div class="w-1.5 h-2.5 bg-appBg rounded-l-full absolute right-0"></div>
-          <div class="w-3.5 h-3 border border-dashed border-[#854d0e]/60 rounded-[2px]"></div>
-        </div>
-        <h1 class="text-[22px] sm:text-[25px] font-bold tracking-tight text-white leading-none">
-          টিকেটের হিসাব খাতা
-        </h1>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-title">
+        <span class="ticket-icon">৳</span>
+        <span>টিকেটের হিসাব খাতা</span>
       </div>
-
-      <!-- Subtle Backup/Restore Trigger -->
-      <div class="no-print flex items-center gap-1.5">
-        <button onclick="openBackupModal()" title="ব্যাকআপ ও রিস্টোর" class="text-xs text-gray-400 hover:text-mint bg-tabInactive hover:bg-[#2d2f2f] border border-tabBorder px-2.5 py-1.5 rounded-[10px] transition flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span class="hidden sm:inline">ব্যাকআপ</span>
-        </button>
+      <div class="header-actions">
+        <button type="button" class="btn" id="backupBtn">⬆ ব্যাকআপ</button>
+        <button type="button" class="btn" id="restoreBtn">⬇ রিস্টোর</button>
+        <input type="file" id="restoreFileInput" accept=".json" hidden />
       </div>
     </header>
 
-    <!-- 4 Navigation Tabs -->
-    <nav class="no-print grid grid-cols-4 gap-2 sm:gap-3" role="tablist">
-      <button id="tab-btn-tickets" onclick="switchTab('tickets')" role="tab"
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-[12px] text-[14px] sm:text-[15px] font-semibold transition-all duration-150 bg-mint text-mintDarkText border border-mint shadow-sm">
-        <span class="text-base leading-none">🎫</span>
-        <span>টিকেট</span>
-      </button>
+    <!-- Daily Date Navigation -->
+    <section class="daily-bar">
+      <div class="daily-controls">
+        <span style="font-size:13px;color:var(--text-muted);">তারিখ অনুযায়ী ডেইলি হিসাব:</span>
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn active" id="modeDailyBtn">এই দিনের হিসাব</button>
+          <button type="button" class="mode-btn" id="modeAllBtn">সব দিনের হিসাব</button>
+        </div>
+      </div>
+      <div class="daily-controls">
+        <button type="button" class="btn" id="prevDayBtn" title="আগের দিন">‹</button>
+        <button type="button" class="date-picker-btn" id="dailyDateBtn">
+          <span>📅</span>
+          <span id="dailyDateText">14 DEC 2026</span>
+        </button>
+        <button type="button" class="btn" id="nextDayBtn" title="পরের দিন">›</button>
+        <button type="button" class="btn" id="todayBtn">আজকে</button>
+      </div>
+    </section>
 
-      <button id="tab-btn-refunds" onclick="switchTab('refunds')" role="tab"
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-[12px] text-[14px] sm:text-[15px] font-medium transition-all duration-150 bg-tabInactive text-gray-200 border border-tabBorder hover:border-gray-500">
-        <span class="text-sky-400 text-base leading-none font-bold">↩</span>
-        <span>রিফান্ড</span>
-      </button>
-
-      <button id="tab-btn-reports" onclick="switchTab('reports')" role="tab"
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-[12px] text-[14px] sm:text-[15px] font-medium transition-all duration-150 bg-tabInactive text-gray-200 border border-tabBorder hover:border-gray-500">
-        <span class="text-base leading-none">📊</span>
-        <span>রিপোর্ট</span>
-      </button>
-
-      <button id="tab-btn-payments" onclick="switchTab('payments')" role="tab"
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-[12px] text-[14px] sm:text-[15px] font-medium transition-all duration-150 bg-tabInactive text-gray-200 border border-tabBorder hover:border-gray-500">
-        <span class="text-base leading-none">💸</span>
-        <span>পরিশোধ</span>
-      </button>
+    <!-- Main 4 Tabs -->
+    <nav class="nav-tabs" aria-label="মূল মেনু">
+      <button type="button" class="tab-btn active" data-tab="ticket">🎫 টিকেট</button>
+      <button type="button" class="tab-btn" data-tab="refund">↩ রিফান্ড</button>
+      <button type="button" class="tab-btn" data-tab="report">📊 রিপোর্ট</button>
+      <button type="button" class="tab-btn" data-tab="payment">💵 পরিশোধ</button>
     </nav>
 
-    <!-- ========================================================= -->
-    <!-- DAILY DATE SELECTOR BAR (তারিখ অনুযায়ী ডেইলি হিসাব)       -->
-    <!-- ========================================================= -->
-    <div class="no-print bg-cardBg border border-cardBorder rounded-[14px] p-3 sm:px-4 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2">
-        <span class="text-xs sm:text-[13px] text-[#9ea3a3] font-medium">তারিখ অনুযায়ী ডেইলি হিসাব:</span>
-        <!-- View Mode Toggle: Selected Day vs All Days -->
-        <div class="inline-flex rounded-[9px] bg-inputBg border border-inputBorder p-0.5 text-[11.5px]">
-          <button type="button" id="mode-daily-btn" onclick="setViewScope('daily')"
-            class="px-2.5 py-1 rounded-[7px] font-semibold bg-mint text-mintDarkText transition cursor-pointer">
-            এই দিনের হিসাব
-          </button>
-          <button type="button" id="mode-all-btn" onclick="setViewScope('all')"
-            class="px-2.5 py-1 rounded-[7px] font-medium text-gray-300 hover:text-white transition cursor-pointer">
-            সব দিনের হিসাব
-          </button>
-        </div>
-      </div>
-
-      <!-- Date Navigator Controls (< 14 DEC 2026 > আজকে) -->
-      <div class="flex items-center gap-1.5 ml-auto sm:ml-0">
-        <button type="button" onclick="shiftDailyDate(-1)" title="আগের দিন"
-          class="w-8 h-8 rounded-[9px] bg-inputBg hover:bg-[#2d3030] border border-inputBorder flex items-center justify-center text-gray-300 hover:text-white transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-        </button>
-
-        <button type="button" id="daily-date-trigger" onclick="openCustomCalendar('daily-date')"
-          class="h-8 px-3 rounded-[9px] bg-inputBg hover:bg-[#2a2d2d] border border-mint/50 flex items-center gap-2 text-[13px] font-semibold text-white transition cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-mint" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span id="daily-date-label">14 DEC 2026</span>
-        </button>
-
-        <button type="button" onclick="shiftDailyDate(1)" title="পরের দিন"
-          class="w-8 h-8 rounded-[9px] bg-inputBg hover:bg-[#2d3030] border border-inputBorder flex items-center justify-center text-gray-300 hover:text-white transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-        </button>
-
-        <button type="button" onclick="goToTodayDaily()"
-          class="h-8 px-2.5 rounded-[9px] bg-tabInactive hover:bg-[#313333] border border-tabBorder text-[12px] font-medium text-mint transition cursor-pointer">
-          আজকে
-        </button>
-      </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- TAB 1: টিকেট (TICKETS)                                    -->
-    <!-- ========================================================= -->
-    <section id="view-tickets" class="flex flex-col gap-4">
-
-      <!-- 2x2 Summary Card -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] py-4 px-5 sm:px-8 relative">
-        <div class="flex justify-center mb-2">
-          <span id="summary-scope-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-inputBg border border-inputBorder text-mint font-medium">
-            📅 14 DEC 2026-এর হিসাব
-          </span>
-        </div>
-        <div class="grid grid-cols-2 gap-y-4 gap-x-4 text-center">
-          <!-- Top-Left: মোট টিকেটের দাম -->
-          <div class="flex flex-col items-center justify-center">
-            <span class="text-[13px] sm:text-[14px] text-[#9ea3a3] font-normal">মোট টিকেটের দাম</span>
-            <span id="sum-total-sell" class="text-[17px] sm:text-[19px] font-bold text-white mt-0.5">৳০</span>
+    <!-- TAB 1: TICKET -->
+    <section id="tab-ticket" class="tab-content">
+      <div class="panel">
+        <div class="stats-grid-4">
+          <div class="stat-box">
+            <div class="stat-label">মোট টিকেটের দাম</div>
+            <div class="stat-value neutral" id="sumTicketPrice">৳০</div>
           </div>
-
-          <!-- Top-Right: মোট পেয়েছি -->
-          <div class="flex flex-col items-center justify-center">
-            <span class="text-[13px] sm:text-[14px] text-[#9ea3a3] font-normal">মোট পেয়েছি</span>
-            <span id="sum-total-received" class="text-[17px] sm:text-[19px] font-bold text-mint mt-0.5">৳০</span>
+          <div class="stat-box">
+            <div class="stat-label">মোট পেয়েছি</div>
+            <div class="stat-value" id="sumPaid">৳০</div>
           </div>
-
-          <!-- Bottom-Left: মোট বাকি -->
-          <div class="flex flex-col items-center justify-center">
-            <span class="text-[13px] sm:text-[14px] text-[#9ea3a3] font-normal">মোট বাকি</span>
-            <span id="sum-total-due" class="text-[17px] sm:text-[19px] font-bold text-mint mt-0.5">৳০</span>
+          <div class="stat-box">
+            <div class="stat-label">মোট বাকি</div>
+            <div class="stat-value due" id="sumDue">৳০</div>
           </div>
-
-          <!-- Bottom-Right: মোট লাভ -->
-          <div class="flex flex-col items-center justify-center">
-            <span class="text-[13px] sm:text-[14px] text-[#9ea3a3] font-normal">মোট লাভ</span>
-            <span id="sum-total-profit" class="text-[17px] sm:text-[19px] font-bold text-mint mt-0.5">৳০</span>
+          <div class="stat-box">
+            <div class="stat-label">মোট লাভ</div>
+            <div class="stat-value" id="sumProfit">৳০</div>
           </div>
         </div>
       </div>
 
-      <!-- Ticket Entry / Edit Form Card -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 sm:p-5">
-        <div id="edit-banner" class="hidden mb-3 px-3 py-2 rounded-[10px] bg-mint/15 border border-mint/40 flex items-center justify-between text-xs sm:text-sm text-mint">
-          <span>✏️ টিকেটের তথ্য সম্পাদনা করছেন</span>
-          <button type="button" onclick="resetTicketForm()" class="underline font-semibold hover:text-white">বাতিল করুন</button>
-        </div>
-
-        <form id="ticket-form" onsubmit="handleTicketSubmit(event)" class="flex flex-col gap-3.5">
-          <input type="hidden" id="ticket-id" value="" />
-
-          <!-- Row 1: 4 columns -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="flex flex-col gap-1.5">
-              <label for="passengerName" class="text-[13px] text-[#a3a8a8]">যাত্রীর নাম</label>
-              <input type="text" id="passengerName" required placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+      <div class="panel">
+        <form id="ticketForm">
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="passengerName">যাত্রীর নাম</label>
+              <input type="text" class="input" id="passengerName" placeholder="যাত্রীর নাম" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="pnr" class="text-[13px] text-[#a3a8a8]">টিকেটের পিএনআর</label>
-              <input type="text" id="pnr" required placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white uppercase placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+            <div class="field">
+              <label for="ticketPnr">টিকেটের পিএনআর</label>
+              <input type="text" class="input" id="ticketPnr" placeholder="যেমন: NUHFSM" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="phone" class="text-[13px] text-[#a3a8a8]">যাত্রীর ফোন নম্বর</label>
-              <input type="tel" id="phone" placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+            <div class="field">
+              <label for="passengerPhone">যাত্রীর ফোন নম্বর</label>
+              <input type="text" class="input" id="passengerPhone" placeholder="ফোন নম্বর" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="passport" class="text-[13px] text-[#a3a8a8]">পাসপোর্ট নং</label>
-              <input type="text" id="passport" placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white uppercase placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+            <div class="field">
+              <label for="passportNo">পাসপোর্ট নং</label>
+              <input type="text" class="input" id="passportNo" placeholder="পাসপোর্ট নম্বর" />
             </div>
           </div>
 
-          <!-- Row 2: Full Width IATA -->
-          <div class="flex flex-col gap-1.5">
-            <label for="iata" class="text-[13px] text-[#a3a8a8]">কোন আইটা থেকে ইস্যু হয়েছে</label>
-            <input type="text" id="iata" list="iata-suggestions" placeholder=""
-              class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
-            <datalist id="iata-suggestions"></datalist>
+          <div class="field">
+            <label for="iataSource">কোন আইটা থেকে ইস্যু হয়েছে</label>
+            <input type="text" class="input" id="iataSource" placeholder="যেমন: UVJDIP / SABRE / AKBAR" />
           </div>
 
-          <!-- Row 3: 4 columns (Destination, Purchase, Sell, Paid) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="flex flex-col gap-1.5">
-              <label for="destination" class="text-[13px] text-[#a3a8a8]">কোথায় যাবে</label>
-              <input type="text" id="destination" placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="destination">কোথায় যাবে</label>
+              <input type="text" class="input" id="destination" placeholder="গন্তব্য (যেমন: JED-DAC)" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="buyPrice" class="text-[13px] text-[#a3a8a8]">কেনা দাম (৳)</label>
-              <input type="number" id="buyPrice" min="0" step="any" oninput="updateLiveFormCalc()" placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+            <div class="field">
+              <label for="buyPrice">কেনা দাম (৳)</label>
+              <input type="number" step="0.01" class="input" id="buyPrice" placeholder="0" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="sellPrice" class="text-[13px] text-[#a3a8a8]">টিকেটের দাম / বিক্রয় (৳)</label>
-              <input type="number" id="sellPrice" min="0" step="any" required oninput="updateLiveFormCalc()" placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+            <div class="field">
+              <label for="sellPrice">টিকেটের দাম / বিক্রয় (৳)</label>
+              <input type="number" step="0.01" class="input" id="sellPrice" placeholder="0" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="paidAmount" class="text-[13px] text-[#a3a8a8]">কত টাকা দিয়েছে (৳)</label>
-              <input type="number" id="paidAmount" min="0" step="any" oninput="updateLiveFormCalc()" placeholder=""
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
+            <div class="field">
+              <label for="paidAmount">কত টাকা দিয়েছে (৳)</label>
+              <input type="number" step="0.01" class="input" id="paidAmount" placeholder="0" />
             </div>
           </div>
 
-          <!-- Row 4: 3 columns (Issue Date, Departure Date, Return Date) with Custom Calendar Picker -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="flex flex-col gap-1.5">
-              <label for="issueDate-display" class="text-[13px] text-[#a3a8a8]">ইস্যুর তারিখ</label>
-              <input type="hidden" id="issueDate" value="2026-12-14" />
-              <button type="button" id="issueDate-display" onclick="openCustomCalendar('issueDate')"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder hover:border-mint/70 rounded-[10px] text-[14px] text-white flex items-center justify-between focus:outline-none focus:border-mint transition cursor-pointer">
-                <span id="issueDate-text">14 DEC 2026</span>
-                <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-              </button>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="issueDate">ইস্যুর তারিখ</label>
+              <input type="date" class="input" id="issueDate" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="departDate-display" class="text-[13px] text-[#a3a8a8]">যাওয়ার তারিখ</label>
-              <input type="hidden" id="departDate" value="" />
-              <button type="button" id="departDate-display" onclick="openCustomCalendar('departDate')"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder hover:border-mint/70 rounded-[10px] text-[14px] text-gray-400 flex items-center justify-between focus:outline-none focus:border-mint transition cursor-pointer">
-                <span id="departDate-text">তারিখ বাছাই করুন</span>
-                <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-              </button>
+            <div class="field">
+              <label for="travelDate">যাওয়ার তারিখ</label>
+              <input type="date" class="input" id="travelDate" />
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="returnDate-display" class="text-[13px] text-[#a3a8a8]">আসার তারিখ</label>
-              <input type="hidden" id="returnDate" value="" />
-              <button type="button" id="returnDate-display" onclick="openCustomCalendar('returnDate')"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder hover:border-mint/70 rounded-[10px] text-[14px] text-gray-400 flex items-center justify-between focus:outline-none focus:border-mint transition cursor-pointer">
-                <span id="returnDate-text">তারিখ বাছাই করুন</span>
-                <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-              </button>
+            <div class="field">
+              <label for="returnDate">আসার তারিখ</label>
+              <input type="date" class="input" id="returnDate" />
             </div>
           </div>
 
-          <!-- Live calculation line -->
-          <div class="text-[13px] text-[#b4b9b9] pt-0.5">
-            বাকি: <span id="live-due" class="font-medium text-white">৳০</span> • লাভ: <span id="live-profit" class="font-medium text-white">৳০</span>
+          <div class="calc-preview">
+            <span>বাকি: <strong id="formDuePreview">৳০</strong></span>
+            <span>•</span>
+            <span>লাভ: <strong id="formProfitPreview">৳০</strong></span>
           </div>
 
-          <!-- Save Button -->
-          <button type="submit" id="save-ticket-btn"
-            class="w-full h-[44px] bg-mint hover:bg-mintHover active:scale-[0.995] text-mintDarkText font-bold text-[15px] rounded-[11px] transition cursor-pointer shadow-sm">
-            সংরক্ষণ করুন
-          </button>
+          <button type="submit" class="submit-btn" id="saveTicketBtn">সংরক্ষণ করুন</button>
         </form>
       </div>
 
-      <!-- Search & Filter Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="relative">
-          <input type="text" id="search-input" oninput="renderTicketsList()"
-            placeholder="নাম, ফোন, পিএনআর বা গন্তব্য দিয়ে খুঁজুন"
-            class="w-full h-[44px] px-3.5 bg-[#1b1c1c] border border-cardBorder rounded-[11px] text-[14px] text-white placeholder-[#7d8282] focus:outline-none focus:border-mint transition" />
-        </div>
-
-        <div>
-          <select id="filter-select" onchange="renderTicketsList()"
-            class="w-full h-[44px] px-3.5 bg-[#1b1c1c] border border-cardBorder rounded-[11px] text-[14px] text-white focus:outline-none focus:border-mint transition cursor-pointer">
-            <option value="daily">এই তারিখের টিকেট</option>
-            <option value="all">সব টিকেট (সব তারিখ)</option>
-            <option value="due">বাকি আছে</option>
-            <option value="paid">পরিশোধিত</option>
-            <option value="refunded">রিফান্ডকৃত</option>
+      <div class="panel">
+        <div class="filter-row">
+          <input type="text" class="input" id="ticketSearch" placeholder="নাম, ফোন, পিএনআর বা গন্তব্য দিয়ে খুঁজুন" />
+          <select class="input" id="ticketFilterSelect">
+            <option value="all">সব টিকেট</option>
+            <option value="due">বাকি আছে এমন টিকেট</option>
+            <option value="paid">পরিশোধিত টিকেট</option>
           </select>
         </div>
+        <div id="ticketListContainer"></div>
       </div>
-
-      <!-- Ticket List Container -->
-      <div id="tickets-list-container" class="flex flex-col gap-3">
-        <!-- Empty state or dynamic ticket cards injected here -->
-      </div>
-
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 2: রিফান্ড (REFUNDS)                                   -->
-    <!-- ========================================================= -->
-    <section id="view-refunds" class="hidden flex-col gap-4">
-      <!-- Refund Summary Card -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] py-4 px-5 sm:px-8">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-          <div>
-            <span class="text-[13px] text-[#9ea3a3] block">মোট রিফান্ড সংখ্যা</span>
-            <span id="ref-sum-count" class="text-[18px] font-bold text-white mt-0.5 block">০</span>
+    <!-- TAB 2: REFUND -->
+    <section id="tab-refund" class="tab-content" hidden>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">↩ রিফান্ড এন্ট্রি ও লাভ/সমন্বয়</div>
+        </div>
+        <form id="refundForm">
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="refundPnr">পিএনআর / টিকেট রেফারেন্স</label>
+              <input type="text" class="input" id="refundPnr" placeholder="যেমন: UVJDIP" required />
+            </div>
+            <div class="field">
+              <label for="refundDate">রিফান্ডের তারিখ</label>
+              <input type="date" class="input" id="refundDate" required />
+            </div>
+            <div class="field">
+              <label for="refundProfit">রিফান্ড প্রফিট / চার্জ (৳)</label>
+              <input type="number" step="0.01" class="input" id="refundProfit" placeholder="0" required />
+            </div>
+            <div class="field">
+              <label for="refundAdjust">সমন্বয় / ফেরত পরিমাণ (৳)</label>
+              <input type="number" step="0.01" class="input" id="refundAdjust" placeholder="0" />
+            </div>
           </div>
-          <div>
-            <span class="text-[13px] text-[#9ea3a3] block">আইটা থেকে ফেরত</span>
-            <span id="ref-sum-vendor" class="text-[18px] font-bold text-mint mt-0.5 block">৳০</span>
+          <div class="field">
+            <label for="refundNote">বিবরণ / নোট</label>
+            <input type="text" class="input" id="refundNote" placeholder="যেমন: UVJDIP REFUND PROFIT" />
           </div>
-          <div>
-            <span class="text-[13px] text-[#9ea3a3] block">যাত্রীকে ফেরত</span>
-            <span id="ref-sum-customer" class="text-[18px] font-bold text-amber-400 mt-0.5 block">৳০</span>
+          <button type="submit" class="submit-btn">রিফান্ড সংরক্ষণ করুন</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">সংরক্ষিত রিফান্ড তালিকা</div>
+        <div id="refundListContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REPORT -->
+    <section id="tab-report" class="tab-content" hidden>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 আর্থিক হিসাব ও রিপোর্ট</div>
+          <div class="header-actions">
+            <button type="button" class="btn" id="downloadCsvBtn">⬇ CSV ডাউনলোড</button>
+            <button type="button" class="btn btn-primary" id="printReportBtn">🖨 প্রিন্ট করুন</button>
           </div>
-          <div>
-            <span class="text-[13px] text-[#9ea3a3] block">সার্ভিস চার্জ / নিট লাভ</span>
-            <span id="ref-sum-profit" class="text-[18px] font-bold text-mint mt-0.5 block">৳০</span>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="reportStartDate">শুরুর তারিখ</label>
+            <input type="date" class="input" id="reportStartDate" />
+          </div>
+          <div class="field">
+            <label for="reportEndDate">শেষ তারিখ</label>
+            <input type="date" class="input" id="reportEndDate" />
+          </div>
+          <div class="field">
+            <label for="reportIataFilter">আইটা (IATA) ফিল্টার</label>
+            <select class="input" id="reportIataFilter">
+              <option value="ALL">সব আইটা</option>
+            </select>
           </div>
         </div>
       </div>
 
-      <!-- Refund Entry Form -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 sm:p-5">
-        <h2 class="text-[16px] font-bold text-white mb-3 flex items-center gap-2">
-          <span class="text-sky-400">↩</span> টিকেট রিফান্ড এন্ট্রি
-        </h2>
+      <div class="panel">
+        <div class="stats-grid-6">
+          <div class="stat-box">
+            <div class="stat-label">মোট টিকেট সংখ্যা</div>
+            <div class="stat-value neutral" id="repTicketCount">০ টি</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট বিক্রয় মূল্য</div>
+            <div class="stat-value neutral" id="repSellTotal">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট কেনা খরচ</div>
+            <div class="stat-value neutral" id="repBuyTotal">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট আদায় (পেয়েছি)</div>
+            <div class="stat-value" id="repPaidTotal">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">মোট বকেয়া (বাকি)</div>
+            <div class="stat-value due" id="repDueTotal">৳০</div>
+          </div>
+          <div class="stat-box highlight-profit">
+            <div class="stat-label">নিট মোট লাভ (রিফান্ডসহ)</div>
+            <div class="stat-value" id="repNetProfit">৳০</div>
+          </div>
+        </div>
+      </div>
 
-        <form id="refund-form" onsubmit="handleRefundSubmit(event)" class="flex flex-col gap-3.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-ticket-select" class="text-[13px] text-[#a3a8a8]">তালিকা থেকে টিকেট নির্বাচন করুন (ঐচ্ছিক)</label>
-              <select id="refund-ticket-select" onchange="prefillRefundFromTicket()"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white focus:outline-none focus:border-mint transition">
-                <option value="">-- টিকেট বাছাই করুন অথবা নিচে লিখুন --</option>
+      <!-- Daily Sheet Adjustments for Spreadsheet Print -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🧾 ডেইলি শিট সমন্বয় (প্রিন্ট টোটাল ধাপ)</div>
+        </div>
+        <form id="sheetAdjForm">
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="adjType">ধরন / শিরোনাম</label>
+              <select class="input" id="adjType">
+                <option value="MADA PAY">MADA PAY</option>
+                <option value="BOSS CASH RECV">BOSS CASH RECV</option>
+                <option value="DUE CARD">DUE CARD</option>
+                <option value="REFUND ADJUST UVJDIP">REFUND ADJUST UVJDIP</option>
+                <option value="STAR GOFLY">STAR GOFLY</option>
+                <option value="CUSTOM">অন্যান্য (নিচে লিখুন)</option>
               </select>
             </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-date-display" class="text-[13px] text-[#a3a8a8]">রিফান্ডের তারিখ</label>
-              <input type="hidden" id="refund-date" value="2026-12-14" />
-              <button type="button" id="refund-date-display" onclick="openCustomCalendar('refund-date')"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder hover:border-mint/70 rounded-[10px] text-[14px] text-white flex items-center justify-between focus:outline-none focus:border-mint transition cursor-pointer">
-                <span id="refund-date-text">14 DEC 2026</span>
-                <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-              </button>
+            <div class="field">
+              <label for="adjCustomLabel">কাস্টম লেবেল (ঐচ্ছিক)</label>
+              <input type="text" class="input" id="adjCustomLabel" placeholder="যেমন: CASH IN" />
+            </div>
+            <div class="field">
+              <label for="adjAmount">পরিমাণ (৳)</label>
+              <input type="number" step="0.01" class="input" id="adjAmount" placeholder="0" required />
             </div>
           </div>
+          <button type="submit" class="btn btn-primary">ডেইলি শিটে সমন্বয় যোগ করুন</button>
+        </form>
+        <div id="sheetAdjList" style="margin-top:14px;"></div>
+      </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-passenger" class="text-[13px] text-[#a3a8a8]">যাত্রীর নাম</label>
-              <input type="text" id="refund-passenger" required
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white focus:outline-none focus:border-mint transition" />
-            </div>
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">আইটা (IATA) ভিত্তিক হিসাব</div>
+        <div id="iataSummaryContainer"></div>
+      </div>
+    </section>
 
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-pnr" class="text-[13px] text-[#a3a8a8]">টিকেটের পিএনআর</label>
-              <input type="text" id="refund-pnr" required
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white uppercase focus:outline-none focus:border-mint transition" />
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-iata" class="text-[13px] text-[#a3a8a8]">আইটা / এজেন্সি</label>
-              <input type="text" id="refund-iata"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white focus:outline-none focus:border-mint transition" />
-            </div>
+    <!-- TAB 4: PAYMENT (Recent Payment History section intentionally removed) -->
+    <section id="tab-payment" class="tab-content" hidden>
+      <div class="panel">
+        <div class="stats-grid-2" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+          <div class="stat-box">
+            <div class="stat-label">সর্বমোট বকেয়া পাওনা</div>
+            <div class="stat-value due" id="payTotalDue">৳০</div>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-vendor-amt" class="text-[13px] text-[#a3a8a8]">আইটা থেকে ফেরত পাবো (৳)</label>
-              <input type="number" id="refund-vendor-amt" min="0" step="any" required oninput="updateLiveRefundCalc()"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white focus:outline-none focus:border-mint transition" />
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-customer-amt" class="text-[13px] text-[#a3a8a8]">যাত্রীকে ফেরত দিবো (৳)</label>
-              <input type="number" id="refund-customer-amt" min="0" step="any" required oninput="updateLiveRefundCalc()"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white focus:outline-none focus:border-mint transition" />
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="refund-note" class="text-[13px] text-[#a3a8a8]">মন্তব্য / নোট</label>
-              <input type="text" id="refund-note" placeholder="যেমন: ফ্লাইট বাতিল"
-                class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint transition" />
-            </div>
+          <div class="stat-box">
+            <div class="stat-label">বকেয়া টিকেট সংখ্যা</div>
+            <div class="stat-value neutral" id="payDueCount">০ টি</div>
           </div>
+        </div>
+      </div>
 
-          <div class="text-[13px] text-[#b4b9b9]">
-            রিফান্ড থেকে সার্ভিস চার্জ / লাভ: <span id="live-refund-profit" class="font-semibold text-mint">৳০</span>
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">💵 বাকি টাকা জমা নিন</div>
+        <form id="paymentForm">
+          <div class="form-grid-3" style="grid-template-columns:2fr 1fr auto;align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="duePassengerSelect">বকেয়া যাত্রী নির্বাচন করুন</label>
+              <select class="input" id="duePassengerSelect">
+                <option value="">-- যাত্রী বাছাই করুন --</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="paymentAmount">জমার পরিমাণ (৳)</label>
+              <input type="number" step="0.01" class="input" id="paymentAmount" placeholder="টাকার পরিমাণ" />
+            </div>
+            <button type="submit" class="submit-btn" style="width:auto;padding:11px 22px;">জমা করুন</button>
           </div>
-
-          <button type="submit"
-            class="w-full h-[44px] bg-mint hover:bg-mintHover text-mintDarkText font-bold text-[15px] rounded-[11px] transition cursor-pointer">
-            রিফান্ড সংরক্ষণ করুন
-          </button>
         </form>
       </div>
 
-      <!-- Refunded Tickets List -->
-      <div id="refunds-list-container" class="flex flex-col gap-3"></div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 3: রিপোর্ট (REPORTS)                                  -->
-    <!-- ========================================================= -->
-    <section id="view-reports" class="hidden flex-col gap-4">
-      <!-- Report Filters & Actions -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 sm:p-5 flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-[16px] font-bold text-white flex items-center gap-2">
-            <span>📊</span> আর্থিক হিসাব ও রিপোর্ট
-          </h2>
-          <div class="no-print flex items-center gap-2">
-            <button onclick="exportCSV()" class="px-3 py-1.5 bg-tabInactive hover:bg-[#313333] border border-tabBorder rounded-[9px] text-xs font-medium text-mint transition cursor-pointer">
-              📥 CSV ডাউনলোড
-            </button>
-            <button onclick="window.print()" class="px-3 py-1.5 bg-mint hover:bg-mintHover text-mintDarkText rounded-[9px] text-xs font-bold transition cursor-pointer">
-              🖨️ প্রিন্ট করুন
-            </button>
-          </div>
-        </div>
-
-        <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="flex flex-col gap-1">
-            <label class="text-[12px] text-[#a3a8a8]">শুরুর তারিখ</label>
-            <input type="hidden" id="report-from" value="" />
-            <button type="button" onclick="openCustomCalendar('report-from')"
-              class="w-full h-[40px] px-3 bg-inputBg border border-inputBorder hover:border-mint/70 rounded-[10px] text-[13px] text-gray-300 flex items-center justify-between focus:outline-none focus:border-mint cursor-pointer">
-              <span id="report-from-text">সব তারিখ থেকে</span>
-              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </button>
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-[12px] text-[#a3a8a8]">শেষ তারিখ</label>
-            <input type="hidden" id="report-to" value="" />
-            <button type="button" onclick="openCustomCalendar('report-to')"
-              class="w-full h-[40px] px-3 bg-inputBg border border-inputBorder hover:border-mint/70 rounded-[10px] text-[13px] text-gray-300 flex items-center justify-between focus:outline-none focus:border-mint cursor-pointer">
-              <span id="report-to-text">আজ পর্যন্ত</span>
-              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </button>
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-[12px] text-[#a3a8a8]">আইটা (IATA) ফিল্টার</label>
-            <select id="report-iata-filter" onchange="renderReports()"
-              class="w-full h-[40px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[13px] text-white focus:outline-none focus:border-mint">
-              <option value="all">সব আইটা</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Detailed Financial Breakdown Grid -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 sm:p-5 print-card">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-          <div class="bg-inputBg/70 border border-inputBorder rounded-[11px] p-3.5">
-            <span class="text-xs text-[#9ea3a3]">মোট টিকেট সংখ্যা</span>
-            <p id="rep-count" class="text-lg font-bold text-white mt-1">০ টি</p>
-          </div>
-          <div class="bg-inputBg/70 border border-inputBorder rounded-[11px] p-3.5">
-            <span class="text-xs text-[#9ea3a3]">মোট বিক্রয় মূল্য</span>
-            <p id="rep-sell" class="text-lg font-bold text-white mt-1">৳০</p>
-          </div>
-          <div class="bg-inputBg/70 border border-inputBorder rounded-[11px] p-3.5">
-            <span class="text-xs text-[#9ea3a3]">মোট কেনা খরচ</span>
-            <p id="rep-buy" class="text-lg font-bold text-gray-300 mt-1">৳০</p>
-          </div>
-          <div class="bg-inputBg/70 border border-inputBorder rounded-[11px] p-3.5">
-            <span class="text-xs text-[#9ea3a3]">মোট আদায় (পেয়েছি)</span>
-            <p id="rep-paid" class="text-lg font-bold text-mint mt-1">৳০</p>
-          </div>
-          <div class="bg-inputBg/70 border border-inputBorder rounded-[11px] p-3.5">
-            <span class="text-xs text-[#9ea3a3]">মোট বকেয়া (বাকি)</span>
-            <p id="rep-due" class="text-lg font-bold text-amber-400 mt-1">৳০</p>
-          </div>
-          <div class="bg-inputBg/70 border border-mint/40 rounded-[11px] p-3.5">
-            <span class="text-xs text-[#9ea3a3]">নিট মোট লাভ (রিফান্ডসহ)</span>
-            <p id="rep-net-profit" class="text-lg font-bold text-mint mt-1">৳০</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- IATA-wise Summary Table -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 sm:p-5 print-card">
-        <h3 class="text-[15px] font-bold text-white mb-3">আইটা (IATA) ভিত্তিক হিসাব</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-[13px] sm:text-[14px]">
-            <thead>
-              <tr class="border-b border-cardBorder text-[#9ea3a3]">
-                <th class="py-2.5 px-2 font-medium">আইটার নাম</th>
-                <th class="py-2.5 px-2 font-medium text-center">টিকেট</th>
-                <th class="py-2.5 px-2 font-medium text-right">কেনা দাম</th>
-                <th class="py-2.5 px-2 font-medium text-right">বিক্রয় দাম</th>
-                <th class="py-2.5 px-2 font-medium text-right">লাভ</th>
-              </tr>
-            </thead>
-            <tbody id="rep-iata-tbody" class="divide-y divide-cardBorder/60">
-              <!-- Dynamic rows -->
-            </tbody>
-          </table>
-        </div>
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:12px;">বাকি থাকা টিকেটসমূহ</div>
+        <div id="dueTicketsContainer"></div>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 4: পরিশোধ (DUE PAYMENTS / COLLECTION)                 -->
-    <!-- ========================================================= -->
-    <section id="view-payments" class="hidden flex-col gap-4">
-      <!-- Total Due Banner -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] py-4 px-5 flex items-center justify-between">
-        <div>
-          <span class="text-[13px] text-[#9ea3a3] block">সর্বমোট বকেয়া পাওনা</span>
-          <span id="pay-total-due" class="text-[21px] font-bold text-mint">৳০</span>
-        </div>
-        <div class="text-right">
-          <span class="text-[13px] text-[#9ea3a3] block">বকেয়া টিকেট সংখ্যা</span>
-          <span id="pay-due-count" class="text-[18px] font-bold text-white">০ টি</span>
-        </div>
-      </div>
-
-      <!-- Quick Due Collection Form -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 sm:p-5">
-        <h2 class="text-[16px] font-bold text-white mb-3 flex items-center gap-2">
-          <span>💸</span> বাকি টাকা জমা নিন
-        </h2>
-        <form onsubmit="handleDuePaymentSubmit(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <div class="flex flex-col gap-1.5 sm:col-span-1">
-            <label for="pay-ticket-select" class="text-[13px] text-[#a3a8a8]">বকেয়া যাত্রী নির্বাচন করুন</label>
-            <select id="pay-ticket-select" required onchange="onSelectDueTicket()"
-              class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white focus:outline-none focus:border-mint">
-              <option value="">-- যাত্রী বাছাই করুন --</option>
-            </select>
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="pay-amount-input" class="text-[13px] text-[#a3a8a8]">জমার পরিমাণ (৳)</label>
-            <input type="number" id="pay-amount-input" min="1" step="any" required placeholder="টাকার পরিমাণ"
-              class="w-full h-[42px] px-3 bg-inputBg border border-inputBorder rounded-[10px] text-[14px] text-white placeholder-gray-500 focus:outline-none focus:border-mint" />
-          </div>
-
-          <button type="submit"
-            class="w-full h-[42px] bg-mint hover:bg-mintHover text-mintDarkText font-bold text-[14px] rounded-[10px] transition cursor-pointer">
-            জমা করুন
-          </button>
-        </form>
-        <p id="pay-selected-info" class="text-xs text-mint mt-2 hidden"></p>
-      </div>
-
-      <!-- Pending Dues List -->
-      <div class="flex flex-col gap-2.5">
-        <h3 class="text-[14px] font-semibold text-[#b4b9b9] px-1">বাকি থাকা টিকেটসমূহ</h3>
-        <div id="due-tickets-list" class="flex flex-col gap-2.5"></div>
-      </div>
-
-      <!-- Recent Payment History -->
-      <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 sm:p-5">
-        <h3 class="text-[15px] font-bold text-white mb-3">সাম্প্রতিক পরিশোধের ইতিহাস</h3>
-        <div id="payment-history-list" class="flex flex-col gap-2 text-[13px]"></div>
-      </div>
-    </section>
-
-    <!-- Footer matching screenshot -->
-    <footer class="text-center py-3 text-[13px] text-[#8b9090]">
-      আপনার ডেটা শুধু আপনিই দেখতে পারবেন।
-    </footer>
-
+    <div class="footer-note">আপনার ডেটা শুধু আপনিই দেখতে পারবেন।</div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- CUSTOM CALENDAR POPUP MODAL (matching image_b32024.png)    -->
-  <!-- ========================================================= -->
-  <div id="calendar-modal" onclick="if(event.target===this) closeCustomCalendar()"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-[1px] px-4">
-    <div class="bg-white text-gray-800 rounded-[14px] w-full max-w-[330px] shadow-2xl overflow-hidden select-none animate-[fadeIn_0.12s_ease-out]">
-      <!-- Top Header: Month Year Dropdown & < > Arrows -->
-      <div class="flex items-center justify-between px-5 pt-4 pb-2.5">
-        <div class="flex items-center gap-1.5">
-          <select id="cal-month-select" onchange="onCalendarDropdownChange()"
-            class="text-[14px] font-semibold tracking-wide text-gray-800 bg-transparent focus:outline-none cursor-pointer uppercase">
-            <option value="0">JAN</option>
-            <option value="1">FEB</option>
-            <option value="2">MAR</option>
-            <option value="3">APR</option>
-            <option value="4">MAY</option>
-            <option value="5">JUN</option>
-            <option value="6">JUL</option>
-            <option value="7">AUG</option>
-            <option value="8">SEP</option>
-            <option value="9">OCT</option>
-            <option value="10">NOV</option>
-            <option value="11">DEC</option>
-          </select>
-          <select id="cal-year-select" onchange="onCalendarDropdownChange()"
-            class="text-[14px] font-semibold tracking-wide text-gray-800 bg-transparent focus:outline-none cursor-pointer">
-          </select>
-          <span class="text-gray-600 text-xs pointer-events-none">▾</span>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="changeCalMonth(-1)"
-            class="w-7 h-7 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-600 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <button type="button" onclick="changeCalMonth(1)"
-            class="w-7 h-7 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-600 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
+  <!-- Custom Calendar Modal -->
+  <div class="cal-backdrop" id="calendarBackdrop" role="dialog" aria-modal="true">
+    <div class="cal-popup" onclick="event.stopPropagation()">
+      <div class="cal-top">
+        <select id="calMonthYearSelect" class="cal-month-select"></select>
+        <div class="cal-nav-btns">
+          <button type="button" class="cal-arrow" id="calPrevMonth">‹</button>
+          <button type="button" class="cal-arrow" id="calNextMonth">›</button>
         </div>
       </div>
-
-      <!-- Weekday Headers: Su Mo Tu We Th Fr Sa -->
-      <div class="grid grid-cols-7 text-center text-[12px] font-medium text-gray-500 px-4 pb-2 border-b border-gray-200">
-        <span>Su</span>
-        <span>Mo</span>
-        <span>Tu</span>
-        <span>We</span>
-        <span>Th</span>
-        <span>Fr</span>
-        <span>Sa</span>
+      <div class="cal-weekdays">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
       </div>
-
-      <!-- Month Subtitle Label (e.g. DEC) -->
-      <div class="px-5 pt-3 pb-1 text-[12px] font-semibold text-gray-500 uppercase tracking-wider" id="cal-sub-month">
-        DEC
-      </div>
-
-      <!-- Days Grid -->
-      <div id="cal-days-grid" class="grid grid-cols-7 gap-y-1.5 text-center px-4 pb-3 text-[13.5px]">
-        <!-- Dynamic dates injected via JS -->
-      </div>
-
-      <!-- Bottom Quick Actions -->
-      <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-t border-gray-200 text-xs">
-        <button type="button" id="cal-clear-btn" onclick="clearCalendarDate()"
-          class="text-gray-500 hover:text-rose-600 font-medium px-2 py-1 rounded transition cursor-pointer">
-          মুছুন (Clear)
-        </button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="selectCalendarToday()"
-            class="text-[#3f51b5] hover:bg-indigo-50 font-semibold px-2.5 py-1 rounded transition cursor-pointer">
-            আজকে (Today)
-          </button>
-          <button type="button" onclick="closeCustomCalendar()"
-            class="text-gray-600 hover:bg-gray-200 font-medium px-2.5 py-1 rounded transition cursor-pointer">
-            বন্ধ করুন
-          </button>
-        </div>
-      </div>
+      <div class="cal-month-label" id="calMonthLabel">DEC</div>
+      <div class="cal-days" id="calDaysGrid"></div>
     </div>
   </div>
 
-  <!-- Custom Confirmation / Message Modal (Never using alert/confirm) -->
-  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 px-4">
-    <div class="bg-cardBg border border-cardBorder rounded-[14px] max-w-sm w-full p-5 shadow-2xl">
-      <h3 id="modal-title" class="text-[17px] font-bold text-white mb-2">নিশ্চিত করুন</h3>
-      <p id="modal-message" class="text-[14px] text-gray-300 mb-5 leading-relaxed"></p>
-      <div class="flex justify-end gap-2.5">
-        <button id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2 rounded-[10px] bg-tabInactive border border-tabBorder text-gray-200 text-sm hover:bg-[#323434] transition">
-          না
-        </button>
-        <button id="modal-confirm-btn" class="px-4 py-2 rounded-[10px] bg-mint text-mintDarkText font-bold text-sm hover:bg-mintHover transition">
-          হ্যাঁ, নিশ্চিত
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Backup / Restore Modal -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 px-4">
-    <div class="bg-cardBg border border-cardBorder rounded-[14px] max-w-md w-full p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-[17px] font-bold text-white">ডেটা ব্যাকআপ ও রিস্টোর</h3>
-        <button onclick="closeBackupModal()" class="text-gray-400 hover:text-white text-lg">✕</button>
-      </div>
-      <p class="text-[13px] text-gray-300 mb-4 leading-relaxed">
-        আপনার সব হিসাব ব্রাউজারে সংরক্ষিত আছে। নিরাপদ রাখতে ব্যাকআপ ফাইল ডাউনলোড করে রাখতে পারেন অথবা আগের ফাইল আপলোড করতে পারেন।
-      </p>
-      <div class="flex flex-col gap-3">
-        <button onclick="downloadJSONBackup()" class="w-full py-2.5 bg-mint hover:bg-mintHover text-mintDarkText font-bold rounded-[10px] text-sm transition">
-          ⬇️ ব্যাকআপ ফাইল ডাউনলোড করুন (JSON)
-        </button>
-        <label class="w-full py-2.5 bg-tabInactive hover:bg-[#303232] border border-tabBorder text-center text-gray-200 font-medium rounded-[10px] text-sm cursor-pointer transition">
-          ⬆️ ব্যাকআপ ফাইল রিস্টোর করুন
-          <input type="file" accept=".json" onchange="restoreJSONBackup(event)" class="hidden" />
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#252827] border border-mint/60 text-white px-4 py-2.5 rounded-[11px] shadow-xl text-[14px] font-medium items-center gap-2">
-    <span class="text-mint">✓</span>
-    <span id="toast-text">সংরক্ষিত হয়েছে</span>
+  <!-- Dedicated Spreadsheet Print View -->
+  <div class="print-sheet" id="printSheet">
+    <table class="sheet-table" id="printSheetTable"></table>
   </div>
 
   <script>
-    // =========================================================================
-    // STATE & LOCALSTORAGE MANAGEMENT
-    // =========================================================================
-    const STORAGE_KEY = 'ticket_hisab_khata_v1';
-    const MONTH_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const STORAGE_KEY = "ticket_hisab_khata_v2";
+    const MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-    let appState = {
-      tickets: [],
-      refunds: [],
-      payments: []
-    };
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
-    // Daily Tracking State
-    let selectedDailyDate = '2026-12-14';
-    let viewScope = 'daily'; // 'daily' or 'all'
+    function formatDisplayDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${d} ${MONTHS_SHORT[dt.getMonth()]} ${y}`;
+    }
 
-    // Custom Calendar Popup State
-    let activeCalendarTarget = null;
-    let calViewYear = 2026;
-    let calViewMonth = 11; // 0-indexed (11 = DEC)
+    function formatSheetDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatBdt(num) {
+      const val = Number(num) || 0;
+      const hasDec = Math.abs(val % 1) > 0.001;
+      const formatted = val.toLocaleString("en-US", {
+        minimumFractionDigits: hasDec ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+      const bnDigits = formatted.replace(/\d/g, (ch) => "০১২৩৪৫৬৭৮৯"[ch]);
+      return `৳${bnDigits}`;
+    }
+
+    function formatSheetNum(num) {
+      const val = Number(num) || 0;
+      const hasDec = Math.abs(val % 1) > 0.001;
+      return val.toLocaleString("en-US", {
+        minimumFractionDigits: hasDec ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+    }
 
     function loadState() {
+      const todayIso = toIsoDate(new Date());
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          appState.tickets = Array.isArray(parsed.tickets) ? parsed.tickets : [];
-          appState.refunds = Array.isArray(parsed.refunds) ? parsed.refunds : [];
-          appState.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
+          return {
+            selectedDate: parsed.selectedDate || todayIso,
+            viewMode: parsed.viewMode || "daily",
+            tickets: Array.isArray(parsed.tickets) ? parsed.tickets : [],
+            refunds: Array.isArray(parsed.refunds) ? parsed.refunds : [],
+            sheetAdjustments: Array.isArray(parsed.sheetAdjustments) ? parsed.sheetAdjustments : []
+          };
         }
-      } catch (err) {
-        console.error('Failed to load state:', err);
-      }
+      } catch (e) {}
+      return {
+        selectedDate: todayIso,
+        viewMode: "daily",
+        tickets: [],
+        refunds: [],
+        sheetAdjustments: []
+      };
     }
+
+    let state = loadState();
+    let editingTicketId = null;
+    let calCursor = new Date();
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (err) {
-        console.error('Failed to save state:', err);
-        showToast('ডেটা সংরক্ষণে সমস্যা হয়েছে!');
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // =========================================================================
-    // BANGLA NUMBER & CURRENCY FORMATTERS
-    // =========================================================================
-    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-
-    function toBanglaDigits(input) {
-      return String(input).replace(/\d/g, d => bnDigits[parseInt(d, 10)]);
-    }
-
-    function formatTaka(amount) {
-      const num = Number(amount) || 0;
-      const isNegative = num < 0;
-      const absVal = Math.abs(Math.round(num * 100) / 100);
-      // Format with commas (South Asian or standard grouping)
-      const formatted = absVal.toLocaleString('en-IN');
-      return `${isNegative ? '-' : ''}৳${toBanglaDigits(formatted)}`;
-    }
-
-    function formatDateBn(isoDate) {
-      if (!isoDate) return '-';
-      const parts = isoDate.split('-');
-      if (parts.length !== 3) return toBanglaDigits(isoDate);
-      return toBanglaDigits(`${parts[2]}/${parts[1]}/${parts[0]}`);
-    }
-
-    function formatDisplayDateEng(isoDate) {
-      if (!isoDate) return '';
-      const parts = isoDate.split('-');
-      if (parts.length !== 3) return isoDate;
-      const y = parts[0];
-      const mIdx = parseInt(parts[1], 10) - 1;
-      const d = parts[2];
-      return `${d} ${MONTH_SHORT[mIdx] || ''} ${y}`;
-    }
-
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    // =========================================================================
-    // CUSTOM CALENDAR POPUP & DAILY DATE BAR LOGIC
-    // =========================================================================
-    function initCalendarYears() {
-      const yearSel = document.getElementById('cal-year-select');
-      let opts = '';
-      for (let y = 2020; y <= 2035; y++) {
-        opts += `<option value="${y}">${y}</option>`;
-      }
-      yearSel.innerHTML = opts;
-    }
-
-    function openCustomCalendar(targetId) {
-      activeCalendarTarget = targetId;
-      let currentVal = '';
-
-      if (targetId === 'daily-date') {
-        currentVal = selectedDailyDate;
-        document.getElementById('cal-clear-btn').classList.add('invisible');
-      } else {
-        currentVal = document.getElementById(targetId).value;
-        document.getElementById('cal-clear-btn').classList.remove('invisible');
-      }
-
-      if (currentVal && currentVal.includes('-')) {
-        const [y, m] = currentVal.split('-').map(Number);
-        calViewYear = y;
-        calViewMonth = m - 1;
-      } else {
-        const [y, m] = selectedDailyDate.split('-').map(Number);
-        calViewYear = y;
-        calViewMonth = m - 1;
-      }
-
-      renderCustomCalendar();
-      const modal = document.getElementById('calendar-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCustomCalendar() {
-      const modal = document.getElementById('calendar-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      activeCalendarTarget = null;
-    }
-
-    function changeCalMonth(delta) {
-      calViewMonth += delta;
-      if (calViewMonth < 0) {
-        calViewMonth = 11;
-        calViewYear--;
-      } else if (calViewMonth > 11) {
-        calViewMonth = 0;
-        calViewYear++;
-      }
-      renderCustomCalendar();
-    }
-
-    function onCalendarDropdownChange() {
-      calViewMonth = parseInt(document.getElementById('cal-month-select').value, 10);
-      calViewYear = parseInt(document.getElementById('cal-year-select').value, 10);
-      renderCustomCalendar();
-    }
-
-    function renderCustomCalendar() {
-      document.getElementById('cal-month-select').value = String(calViewMonth);
-      document.getElementById('cal-year-select').value = String(calViewYear);
-      document.getElementById('cal-sub-month').textContent = MONTH_SHORT[calViewMonth];
-
-      let selectedVal = '';
-      if (activeCalendarTarget === 'daily-date') {
-        selectedVal = selectedDailyDate;
-      } else if (activeCalendarTarget) {
-        selectedVal = document.getElementById(activeCalendarTarget).value;
-      }
-
-      const firstDayOfMonth = new Date(calViewYear, calViewMonth, 1).getDay(); // 0=Su
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-
-      // Check which dates have ticket entries in this month to show a tiny indicator dot
-      const activeDatesSet = new Set(appState.tickets.map(t => t.issueDate));
-
-      const grid = document.getElementById('cal-days-grid');
-      let html = '';
-
-      for (let empty = 0; empty < firstDayOfMonth; empty++) {
-        html += `<div></div>`;
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const mStr = String(calViewMonth + 1).padStart(2, '0');
-        const dStr = String(d).padStart(2, '0');
-        const iso = `${calViewYear}-${mStr}-${dStr}`;
-        const isSelected = iso === selectedVal;
-        const hasTickets = activeDatesSet.has(iso);
-
-        html += `
-          <div class="flex items-center justify-center">
-            <button type="button" onclick="pickCalendarDate('${iso}')"
-              class="w-9 h-9 rounded-full flex flex-col items-center justify-center transition cursor-pointer relative ${
-                isSelected
-                  ? 'cal-selected-day'
-                  : 'text-gray-700 hover:bg-gray-100 font-normal'
-              }">
-              <span>${d}</span>
-              ${hasTickets && !isSelected ? '<span class="w-1 h-1 rounded-full bg-[#3f51b5] absolute bottom-1"></span>' : ''}
-            </button>
-          </div>
-        `;
-      }
-
-      grid.innerHTML = html;
-    }
-
-    function pickCalendarDate(isoDate) {
-      if (!activeCalendarTarget) return;
-
-      if (activeCalendarTarget === 'daily-date') {
-        setDailyDate(isoDate);
-      } else {
-        setFormDateField(activeCalendarTarget, isoDate);
-        if (activeCalendarTarget === 'report-from' || activeCalendarTarget === 'report-to') {
-          renderReports();
-        }
-      }
-      closeCustomCalendar();
-    }
-
-    function selectCalendarToday() {
-      pickCalendarDate(getTodayISO());
-    }
-
-    function clearCalendarDate() {
-      if (!activeCalendarTarget || activeCalendarTarget === 'daily-date') return;
-      setFormDateField(activeCalendarTarget, '');
-      if (activeCalendarTarget === 'report-from' || activeCalendarTarget === 'report-to') {
-        renderReports();
-      }
-      closeCustomCalendar();
-    }
-
-    function setFormDateField(fieldId, isoDate) {
-      const input = document.getElementById(fieldId);
-      if (!input) return;
-      input.value = isoDate || '';
-
-      const textEl = document.getElementById(`${fieldId}-text`);
-      const btnEl = document.getElementById(`${fieldId}-display`);
-
-      if (textEl) {
-        if (isoDate) {
-          textEl.textContent = formatDisplayDateEng(isoDate);
-          if (btnEl) {
-            btnEl.classList.remove('text-gray-400');
-            btnEl.classList.add('text-white');
-          }
-        } else {
-          if (fieldId === 'report-from') textEl.textContent = 'সব তারিখ থেকে';
-          else if (fieldId === 'report-to') textEl.textContent = 'আজ পর্যন্ত';
-          else textEl.textContent = 'তারিখ বাছাই করুন';
-
-          if (btnEl) {
-            btnEl.classList.remove('text-white');
-            btnEl.classList.add('text-gray-400');
-          }
-        }
-      }
-    }
-
-    function setDailyDate(isoDate) {
-      selectedDailyDate = isoDate;
-      document.getElementById('daily-date-label').textContent = formatDisplayDateEng(isoDate);
-
-      // Sync issue date for new tickets if not currently editing
-      if (!document.getElementById('ticket-id').value) {
-        setFormDateField('issueDate', isoDate);
-      }
-
-      // Automatically switch to daily view when user picks a specific date
-      setViewScope('daily');
-    }
-
-    function shiftDailyDate(daysDelta) {
-      const [y, m, d] = selectedDailyDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d + daysDelta);
-      const ny = dt.getFullYear();
-      const nm = String(dt.getMonth() + 1).padStart(2, '0');
-      const nd = String(dt.getDate()).padStart(2, '0');
-      setDailyDate(`${ny}-${nm}-${nd}`);
-    }
-
-    function goToTodayDaily() {
-      setDailyDate(getTodayISO());
-      showToast('আজকের তারিখের হিসাব দেখানো হচ্ছে');
-    }
-
-    function setViewScope(scope) {
-      viewScope = scope;
-      const dailyBtn = document.getElementById('mode-daily-btn');
-      const allBtn = document.getElementById('mode-all-btn');
-      const filterSelect = document.getElementById('filter-select');
-
-      if (scope === 'daily') {
-        dailyBtn.className = 'px-2.5 py-1 rounded-[7px] font-semibold bg-mint text-mintDarkText transition cursor-pointer';
-        allBtn.className = 'px-2.5 py-1 rounded-[7px] font-medium text-gray-300 hover:text-white transition cursor-pointer';
-        if (filterSelect.value === 'all') {
-          filterSelect.value = 'daily';
-        }
-      } else {
-        allBtn.className = 'px-2.5 py-1 rounded-[7px] font-semibold bg-mint text-mintDarkText transition cursor-pointer';
-        dailyBtn.className = 'px-2.5 py-1 rounded-[7px] font-medium text-gray-300 hover:text-white transition cursor-pointer';
-        if (filterSelect.value === 'daily') {
-          filterSelect.value = 'all';
-        }
-      }
-
-      refreshAllViews();
-    }
-
-    // =========================================================================
-    // UI HELPERS (TOAST & CUSTOM MODAL)
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-text').textContent = msg;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2800);
-    }
-
-    function showConfirmModal(title, message, onConfirm) {
-      const modal = document.getElementById('custom-modal');
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-message').textContent = message;
-      const confirmBtn = document.getElementById('modal-confirm-btn');
-      confirmBtn.onclick = () => {
-        closeModal();
-        onConfirm();
-      };
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('custom-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openBackupModal() {
-      const m = document.getElementById('backup-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeBackupModal() {
-      const m = document.getElementById('backup-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    // =========================================================================
-    // TAB NAVIGATION
-    // =========================================================================
-    function switchTab(tabName) {
-      const tabs = ['tickets', 'refunds', 'reports', 'payments'];
-      tabs.forEach(t => {
-        const btn = document.getElementById(`tab-btn-${t}`);
-        const view = document.getElementById(`view-${t}`);
-        if (t === tabName) {
-          btn.className = 'tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-[12px] text-[14px] sm:text-[15px] font-semibold transition-all duration-150 bg-mint text-mintDarkText border border-mint shadow-sm';
-          view.classList.remove('hidden');
-          view.classList.add('flex');
-        } else {
-          btn.className = 'tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-[12px] text-[14px] sm:text-[15px] font-medium transition-all duration-150 bg-tabInactive text-gray-200 border border-tabBorder hover:border-gray-500';
-          view.classList.add('hidden');
-          view.classList.remove('flex');
-        }
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-content").forEach((sec) => {
+          sec.hidden = sec.id !== `tab-${target}`;
+        });
+        renderAll();
       });
+    });
 
-      if (tabName === 'refunds') renderRefundsTab();
-      if (tabName === 'reports') renderReports();
-      if (tabName === 'payments') renderPaymentsTab();
+    // Daily bar controls
+    function shiftSelectedDate(deltaDays) {
+      const [y, m, d] = state.selectedDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      state.selectedDate = toIsoDate(dt);
+      state.viewMode = "daily";
+      document.getElementById("issueDate").value = state.selectedDate;
+      saveState();
+      renderAll();
     }
 
-    // =========================================================================
-    // TAB 1: TICKETS LOGIC & RENDERING
-    // =========================================================================
-    function updateLiveFormCalc() {
-      const buy = parseFloat(document.getElementById('buyPrice').value) || 0;
-      const sell = parseFloat(document.getElementById('sellPrice').value) || 0;
-      const paid = parseFloat(document.getElementById('paidAmount').value) || 0;
+    document.getElementById("prevDayBtn").addEventListener("click", () => shiftSelectedDate(-1));
+    document.getElementById("nextDayBtn").addEventListener("click", () => shiftSelectedDate(1));
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      state.selectedDate = toIsoDate(new Date());
+      state.viewMode = "daily";
+      document.getElementById("issueDate").value = state.selectedDate;
+      saveState();
+      renderAll();
+    });
 
-      const due = sell - paid;
-      const profit = sell - buy;
+    document.getElementById("modeDailyBtn").addEventListener("click", () => {
+      state.viewMode = "daily";
+      saveState();
+      renderAll();
+    });
 
-      const dueEl = document.getElementById('live-due');
-      const profitEl = document.getElementById('live-profit');
+    document.getElementById("modeAllBtn").addEventListener("click", () => {
+      state.viewMode = "all";
+      saveState();
+      renderAll();
+    });
 
-      dueEl.textContent = formatTaka(due);
-      profitEl.textContent = formatTaka(profit);
+    // Calendar popup logic
+    const calBackdrop = document.getElementById("calendarBackdrop");
+    const calMonthYearSelect = document.getElementById("calMonthYearSelect");
+    const calDaysGrid = document.getElementById("calDaysGrid");
+    const calMonthLabel = document.getElementById("calMonthLabel");
 
-      dueEl.className = due > 0 ? 'font-semibold text-amber-400' : 'font-medium text-white';
-      profitEl.className = profit > 0 ? 'font-semibold text-mint' : (profit < 0 ? 'font-semibold text-rose-400' : 'font-medium text-white');
+    function populateMonthYearOptions() {
+      const baseYear = new Date().getFullYear();
+      calMonthYearSelect.innerHTML = "";
+      for (let y = baseYear - 2; y <= baseYear + 2; y++) {
+        for (let m = 0; m < 12; m++) {
+          const opt = document.createElement("option");
+          opt.value = `${y}-${m}`;
+          opt.textContent = `${MONTHS_SHORT[m]} ${y} ▾`;
+          calMonthYearSelect.appendChild(opt);
+        }
+      }
     }
 
-    function handleTicketSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('ticket-id').value;
-      const passengerName = document.getElementById('passengerName').value.trim();
-      const pnr = document.getElementById('pnr').value.trim().toUpperCase();
-      const phone = document.getElementById('phone').value.trim();
-      const passport = document.getElementById('passport').value.trim().toUpperCase();
-      const iata = document.getElementById('iata').value.trim();
-      const destination = document.getElementById('destination').value.trim();
-      const buyPrice = parseFloat(document.getElementById('buyPrice').value) || 0;
-      const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
-      const paidAmount = parseFloat(document.getElementById('paidAmount').value) || 0;
-      const issueDate = document.getElementById('issueDate').value || selectedDailyDate || getTodayISO();
-      const departDate = document.getElementById('departDate').value || '';
-      const returnDate = document.getElementById('returnDate').value || '';
+    function openCalendar() {
+      populateMonthYearOptions();
+      const [y, m] = state.selectedDate.split("-").map(Number);
+      calCursor = new Date(y, m - 1, 1);
+      renderCalendar();
+      calBackdrop.classList.add("open");
+    }
 
-      if (!passengerName || !pnr) {
-        showToast('যাত্রীর নাম ও পিএনআর আবশ্যক');
-        return;
+    function renderCalendar() {
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      calMonthYearSelect.value = `${year}-${month}`;
+      calMonthLabel.textContent = MONTHS_SHORT[month];
+
+      const activeDates = new Set(state.tickets.map((t) => t.issueDate));
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      calDaysGrid.innerHTML = "";
+      for (let i = 0; i < firstDayIndex; i++) {
+        const blank = document.createElement("button");
+        blank.type = "button";
+        blank.className = "cal-day";
+        blank.disabled = true;
+        calDaysGrid.appendChild(blank);
       }
 
-      if (id) {
-        // Update existing ticket
-        const idx = appState.tickets.findIndex(t => t.id === id);
-        if (idx !== -1) {
-          appState.tickets[idx] = {
-            ...appState.tickets[idx],
-            passengerName,
-            pnr,
-            phone,
-            passport,
-            iata,
-            destination,
-            buyPrice,
-            sellPrice,
-            paidAmount,
-            issueDate,
-            departDate,
-            returnDate,
-            updatedAt: new Date().toISOString()
-          };
-          showToast('টিকেটের তথ্য আপডেট হয়েছে');
-        }
-      } else {
-        // Create new ticket
-        const newTicket = {
-          id: 'tkt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          passengerName,
-          pnr,
-          phone,
-          passport,
-          iata,
-          destination,
-          buyPrice,
-          sellPrice,
-          paidAmount,
-          issueDate,
-          departDate,
-          returnDate,
-          refunded: false,
-          createdAt: new Date().toISOString()
-        };
-        appState.tickets.unshift(newTicket);
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day";
+        btn.textContent = String(day);
+        if (iso === state.selectedDate) btn.classList.add("selected");
+        if (activeDates.has(iso)) btn.classList.add("has-data");
+        btn.addEventListener("click", () => {
+          state.selectedDate = iso;
+          state.viewMode = "daily";
+          document.getElementById("issueDate").value = iso;
+          saveState();
+          calBackdrop.classList.remove("open");
+          renderAll();
+        });
+        calDaysGrid.appendChild(btn);
+      }
+    }
 
-        // If initial paidAmount > 0, record initial payment log
-        if (paidAmount > 0) {
-          appState.payments.unshift({
-            id: 'pay_' + Date.now(),
-            ticketId: newTicket.id,
-            passengerName,
-            pnr,
-            amount: paidAmount,
-            date: issueDate,
-            note: 'টিকেট ইস্যুকালীন জমা'
-          });
-        }
-        showToast('নতুন টিকেট সংরক্ষিত হয়েছে');
+    document.getElementById("dailyDateBtn").addEventListener("click", openCalendar);
+    calBackdrop.addEventListener("click", () => calBackdrop.classList.remove("open"));
+    calMonthYearSelect.addEventListener("change", () => {
+      const [y, m] = calMonthYearSelect.value.split("-").map(Number);
+      calCursor = new Date(y, m, 1);
+      renderCalendar();
+    });
+    document.getElementById("calPrevMonth").addEventListener("click", () => {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById("calNextMonth").addEventListener("click", () => {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    // Live calculation in ticket form
+    function updateFormPreview() {
+      const buy = parseFloat(document.getElementById("buyPrice").value) || 0;
+      const sell = parseFloat(document.getElementById("sellPrice").value) || 0;
+      const paid = parseFloat(document.getElementById("paidAmount").value) || 0;
+      const due = Math.max(0, sell - paid);
+      const profit = sell - buy;
+      document.getElementById("formDuePreview").textContent = formatBdt(due);
+      document.getElementById("formProfitPreview").textContent = formatBdt(profit);
+    }
+
+    ["buyPrice", "sellPrice", "paidAmount"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateFormPreview);
+    });
+
+    // Save Ticket
+    document.getElementById("ticketForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const buy = parseFloat(document.getElementById("buyPrice").value) || 0;
+      const sell = parseFloat(document.getElementById("sellPrice").value) || 0;
+      const paid = parseFloat(document.getElementById("paidAmount").value) || 0;
+      const issueDate = document.getElementById("issueDate").value || state.selectedDate;
+
+      const record = {
+        id: editingTicketId || `t_${Date.now()}`,
+        passengerName: document.getElementById("passengerName").value.trim(),
+        pnr: document.getElementById("ticketPnr").value.trim().toUpperCase(),
+        phone: document.getElementById("passengerPhone").value.trim(),
+        passport: document.getElementById("passportNo").value.trim(),
+        iata: document.getElementById("iataSource").value.trim().toUpperCase() || "GENERAL",
+        destination: document.getElementById("destination").value.trim().toUpperCase(),
+        buyPrice: buy,
+        sellPrice: sell,
+        paidAmount: paid,
+        issueDate,
+        travelDate: document.getElementById("travelDate").value,
+        returnDate: document.getElementById("returnDate").value
+      };
+
+      if (editingTicketId) {
+        state.tickets = state.tickets.map((t) => (t.id === editingTicketId ? record : t));
+        editingTicketId = null;
+        document.getElementById("saveTicketBtn").textContent = "সংরক্ষণ করুন";
+      } else {
+        state.tickets.unshift(record);
       }
 
       saveState();
-      resetTicketForm();
-      refreshAllViews();
-    }
+      e.target.reset();
+      document.getElementById("issueDate").value = state.selectedDate;
+      updateFormPreview();
+      renderAll();
+    });
 
-    function resetTicketForm() {
-      document.getElementById('ticket-form').reset();
-      document.getElementById('ticket-id').value = '';
-      setFormDateField('issueDate', selectedDailyDate || getTodayISO());
-      setFormDateField('departDate', '');
-      setFormDateField('returnDate', '');
-      document.getElementById('edit-banner').classList.add('hidden');
-      document.getElementById('save-ticket-btn').textContent = 'সংরক্ষণ করুন';
-      updateLiveFormCalc();
-    }
-
-    function editTicket(id) {
-      const t = appState.tickets.find(item => item.id === id);
-      if (!t) return;
-
-      switchTab('tickets');
-      document.getElementById('ticket-id').value = t.id;
-      document.getElementById('passengerName').value = t.passengerName || '';
-      document.getElementById('pnr').value = t.pnr || '';
-      document.getElementById('phone').value = t.phone || '';
-      document.getElementById('passport').value = t.passport || '';
-      document.getElementById('iata').value = t.iata || '';
-      document.getElementById('destination').value = t.destination || '';
-      document.getElementById('buyPrice').value = t.buyPrice || '';
-      document.getElementById('sellPrice').value = t.sellPrice || '';
-      document.getElementById('paidAmount').value = t.paidAmount || '';
-      setFormDateField('issueDate', t.issueDate || selectedDailyDate || getTodayISO());
-      setFormDateField('departDate', t.departDate || '');
-      setFormDateField('returnDate', t.returnDate || '');
-
-      document.getElementById('edit-banner').classList.remove('hidden');
-      document.getElementById('save-ticket-btn').textContent = 'আপডেট সংরক্ষণ করুন';
-      updateLiveFormCalc();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function deleteTicket(id) {
-      const t = appState.tickets.find(item => item.id === id);
-      if (!t) return;
-      showConfirmModal(
-        'টিকেট মুছে ফেলুন',
-        `আপনি কি নিশ্চিতভাবে "${t.passengerName}" (PNR: ${t.pnr})-এর টিকেটটি মুছে ফেলতে চান?`,
-        () => {
-          appState.tickets = appState.tickets.filter(item => item.id !== id);
-          saveState();
-          refreshAllViews();
-          showToast('টিকেট মুছে ফেলা হয়েছে');
-        }
-      );
-    }
-
-    function quickNavigateToRefund(id) {
-      switchTab('refunds');
-      const sel = document.getElementById('refund-ticket-select');
-      sel.value = id;
-      prefillRefundFromTicket();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function quickNavigateToPayment(id) {
-      switchTab('payments');
-      const sel = document.getElementById('pay-ticket-select');
-      sel.value = id;
-      onSelectDueTicket();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateSummaryCards() {
-      let totalSell = 0;
-      let totalReceived = 0;
-      let totalDue = 0;
-      let totalProfit = 0;
-
-      const badge = document.getElementById('summary-scope-badge');
-      if (viewScope === 'daily') {
-        badge.textContent = `📅 ${formatDisplayDateEng(selectedDailyDate)}-এর হিসাব`;
-      } else {
-        badge.textContent = `📊 সর্বমোট সব দিনের হিসাব`;
-      }
-
-      appState.tickets.forEach(t => {
-        if (viewScope === 'daily' && t.issueDate !== selectedDailyDate) return;
-        if (!t.refunded) {
-          const sell = Number(t.sellPrice) || 0;
-          const buy = Number(t.buyPrice) || 0;
-          const paid = Number(t.paidAmount) || 0;
-          const due = Math.max(0, sell - paid);
-          const profit = sell - buy;
-
-          totalSell += sell;
-          totalReceived += paid;
-          totalDue += due;
-          totalProfit += profit;
-        }
+    // Refund Form
+    document.getElementById("refundForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.refunds.unshift({
+        id: `r_${Date.now()}`,
+        pnr: document.getElementById("refundPnr").value.trim().toUpperCase(),
+        date: document.getElementById("refundDate").value || state.selectedDate,
+        profit: parseFloat(document.getElementById("refundProfit").value) || 0,
+        adjust: parseFloat(document.getElementById("refundAdjust").value) || 0,
+        note: document.getElementById("refundNote").value.trim() || "REFUND PROFIT"
       });
+      saveState();
+      e.target.reset();
+      document.getElementById("refundDate").value = state.selectedDate;
+      renderAll();
+    });
 
-      // Add net service profit from refunded tickets
-      appState.refunds.forEach(r => {
-        if (viewScope === 'daily' && r.date !== selectedDailyDate) return;
-        const refProfit = (Number(r.vendorAmount) || 0) - (Number(r.customerAmount) || 0);
-        totalProfit += refProfit;
+    // Sheet Adjustment Form
+    document.getElementById("sheetAdjForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const selType = document.getElementById("adjType").value;
+      const customLabel = document.getElementById("adjCustomLabel").value.trim();
+      const label = selType === "CUSTOM" ? (customLabel || "ADJUSTMENT") : selType;
+      const amount = parseFloat(document.getElementById("adjAmount").value) || 0;
+      const activeDate = document.getElementById("reportStartDate").value || state.selectedDate;
+
+      state.sheetAdjustments.push({
+        id: `a_${Date.now()}`,
+        date: activeDate,
+        label,
+        amount
       });
+      saveState();
+      document.getElementById("adjCustomLabel").value = "";
+      document.getElementById("adjAmount").value = "";
+      renderAll();
+    });
 
-      document.getElementById('sum-total-sell').textContent = formatTaka(totalSell);
-      document.getElementById('sum-total-received').textContent = formatTaka(totalReceived);
-      document.getElementById('sum-total-due').textContent = formatTaka(totalDue);
-      document.getElementById('sum-total-profit').textContent = formatTaka(totalProfit);
+    // Due Payment Form
+    document.getElementById("paymentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ticketId = document.getElementById("duePassengerSelect").value;
+      const addPay = parseFloat(document.getElementById("paymentAmount").value) || 0;
+      if (!ticketId || addPay <= 0) return;
+
+      state.tickets = state.tickets.map((t) => {
+        if (t.id === ticketId) {
+          const maxDue = Math.max(0, t.sellPrice - t.paidAmount);
+          const applied = Math.min(maxDue, addPay);
+          return { ...t, paidAmount: t.paidAmount + applied };
+        }
+        return t;
+      });
+      saveState();
+      document.getElementById("paymentAmount").value = "";
+      renderAll();
+    });
+
+    // Search & filter listeners
+    document.getElementById("ticketSearch").addEventListener("input", renderTicketsTab);
+    document.getElementById("ticketFilterSelect").addEventListener("change", renderTicketsTab);
+    ["reportStartDate", "reportEndDate", "reportIataFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderReportTab);
+    });
+
+    function getScopedTickets() {
+      if (state.viewMode === "all") return state.tickets;
+      return state.tickets.filter((t) => t.issueDate === state.selectedDate);
     }
 
-    function renderTicketsList() {
-      const container = document.getElementById('tickets-list-container');
-      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const filter = document.getElementById('filter-select').value;
+    function getScopedRefunds() {
+      if (state.viewMode === "all") return state.refunds;
+      return state.refunds.filter((r) => r.date === state.selectedDate);
+    }
 
-      const filtered = appState.tickets.filter(t => {
-        const due = (Number(t.sellPrice) || 0) - (Number(t.paidAmount) || 0);
-        if (filter === 'daily' && t.issueDate !== selectedDailyDate) return false;
-        if (filter === 'due' && (due <= 0 || t.refunded)) return false;
-        if (filter === 'paid' && (due > 0 || t.refunded)) return false;
-        if (filter === 'refunded' && !t.refunded) return false;
+    function renderTicketsTab() {
+      const scoped = getScopedTickets();
+      const scopedRefunds = getScopedRefunds();
 
-        if (!query) return true;
+      const totalSell = scoped.reduce((s, t) => s + (t.sellPrice || 0), 0);
+      const totalPaid = scoped.reduce((s, t) => s + (t.paidAmount || 0), 0);
+      const totalDue = scoped.reduce((s, t) => s + Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0)), 0);
+      const ticketProfit = scoped.reduce((s, t) => s + ((t.sellPrice || 0) - (t.buyPrice || 0)), 0);
+      const refundProfit = scopedRefunds.reduce((s, r) => s + (r.profit || 0), 0);
+
+      document.getElementById("sumTicketPrice").textContent = formatBdt(totalSell);
+      document.getElementById("sumPaid").textContent = formatBdt(totalPaid);
+      document.getElementById("sumDue").textContent = formatBdt(totalDue);
+      document.getElementById("sumProfit").textContent = formatBdt(ticketProfit + refundProfit);
+
+      const q = document.getElementById("ticketSearch").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("ticketFilterSelect").value;
+
+      const filtered = scoped.filter((t) => {
+        const due = Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0));
+        if (statusFilter === "due" && due <= 0) return false;
+        if (statusFilter === "paid" && due > 0) return false;
+        if (!q) return true;
         return (
-          (t.passengerName && t.passengerName.toLowerCase().includes(query)) ||
-          (t.phone && t.phone.toLowerCase().includes(query)) ||
-          (t.pnr && t.pnr.toLowerCase().includes(query)) ||
-          (t.destination && t.destination.toLowerCase().includes(query)) ||
-          (t.passport && t.passport.toLowerCase().includes(query)) ||
-          (t.iata && t.iata.toLowerCase().includes(query))
+          (t.passengerName || "").toLowerCase().includes(q) ||
+          (t.phone || "").toLowerCase().includes(q) ||
+          (t.pnr || "").toLowerCase().includes(q) ||
+          (t.destination || "").toLowerCase().includes(q) ||
+          (t.iata || "").toLowerCase().includes(q)
         );
       });
 
+      const container = document.getElementById("ticketListContainer");
       if (filtered.length === 0) {
-        const emptyMsg = filter === 'daily'
-          ? `${formatDisplayDateEng(selectedDailyDate)} তারিখে কোনো টিকেট যোগ করা হয়নি।`
-          : (appState.tickets.length === 0 ? 'এখনো কোনো টিকেট যোগ করা হয়নি।' : 'খুঁজে পাওয়া যায়নি। অন্য তথ্য দিয়ে চেষ্টা করুন।');
-
-        container.innerHTML = `
-          <div class="bg-[#1b1c1c] border border-cardBorder rounded-[14px] py-6 px-4 text-center text-[15px] text-[#8d9292]">
-            ${emptyMsg}
-          </div>
-        `;
+        container.innerHTML = `<div class="empty-box">এখনো কোনো টিকেট যোগ করা হয়নি।</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(t => {
-        const sell = Number(t.sellPrice) || 0;
-        const buy = Number(t.buyPrice) || 0;
-        const paid = Number(t.paidAmount) || 0;
-        const due = sell - paid;
-        const profit = sell - buy;
-
-        let badgeHtml = '';
-        if (t.refunded) {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">রিফান্ডকৃত</span>`;
-        } else if (due > 0) {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">বাকি আছে</span>`;
-        } else {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-mint/15 text-mint border border-mint/30">পরিশোধিত</span>`;
-        }
-
-        return `
-          <div class="bg-cardBg border border-cardBorder hover:border-[#3c3f3f] rounded-[14px] p-4 transition flex flex-col gap-3">
-            <!-- Top Row: Passenger, PNR, Status -->
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="text-[16px] font-bold text-white">${escapeHTML(t.passengerName)}</h3>
-                  <span class="px-2 py-0.5 rounded-[6px] bg-inputBg border border-inputBorder text-[12px] font-mono font-semibold text-mint">
-                    PNR: ${escapeHTML(t.pnr)}
-                  </span>
-                  ${badgeHtml}
-                </div>
-                <div class="text-[12.5px] text-[#9ea3a3] mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-                  ${t.destination ? `<span>✈️ গন্তব্য: <strong class="text-gray-200 font-medium">${escapeHTML(t.destination)}</strong></span>` : ''}
-                  ${t.phone ? `<span>📞 ${escapeHTML(toBanglaDigits(t.phone))}</span>` : ''}
-                  ${t.passport ? `<span>🛂 ${escapeHTML(t.passport)}</span>` : ''}
-                  ${t.iata ? `<span>🏢 আইটা: ${escapeHTML(t.iata)}</span>` : ''}
-                </div>
-              </div>
-
-              <!-- Action Buttons -->
-              <div class="flex items-center gap-1.5">
-                ${(!t.refunded && due > 0) ? `
-                  <button onclick="quickNavigateToPayment('${t.id}')" title="বাকি জমা নিন"
-                    class="px-2.5 py-1.5 rounded-[8px] bg-mint/15 hover:bg-mint/25 text-mint border border-mint/30 text-xs font-semibold transition cursor-pointer">
-                    💸 জমা
-                  </button>
-                ` : ''}
-                ${!t.refunded ? `
-                  <button onclick="quickNavigateToRefund('${t.id}')" title="রিফান্ড করুন"
-                    class="px-2.5 py-1.5 rounded-[8px] bg-tabInactive hover:bg-[#323434] text-sky-400 border border-tabBorder text-xs font-medium transition cursor-pointer">
-                    ↩ রিফান্ড
-                  </button>
-                ` : ''}
-                <button onclick="editTicket('${t.id}')" title="সম্পাদনা"
-                  class="px-2.5 py-1.5 rounded-[8px] bg-tabInactive hover:bg-[#323434] text-gray-200 border border-tabBorder text-xs font-medium transition cursor-pointer">
-                  ✏️
-                </button>
-                <button onclick="deleteTicket('${t.id}')" title="মুছুন"
-                  class="px-2.5 py-1.5 rounded-[8px] bg-tabInactive hover:bg-rose-950/60 text-rose-400 border border-tabBorder text-xs font-medium transition cursor-pointer">
-                  🗑️
-                </button>
-              </div>
-            </div>
-
-            <!-- Dates Row -->
-            <div class="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#8d9292] border-t border-cardBorder/70 pt-2">
-              <span>ইস্যু: <span class="text-gray-300">${formatDateBn(t.issueDate)}</span></span>
-              ${t.departDate ? `<span>যাওয়া: <span class="text-gray-300">${formatDateBn(t.departDate)}</span></span>` : ''}
-              ${t.returnDate ? `<span>আসা: <span class="text-gray-300">${formatDateBn(t.returnDate)}</span></span>` : ''}
-            </div>
-
-            <!-- Financial Metrics Strip -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-inputBg/80 border border-inputBorder/80 rounded-[10px] p-2.5 text-[12.5px]">
-              <div>
-                <span class="text-[#8d9292] block">কেনা দাম</span>
-                <span class="font-semibold text-gray-200">${formatTaka(buy)}</span>
-              </div>
-              <div>
-                <span class="text-[#8d9292] block">বিক্রয় দাম</span>
-                <span class="font-semibold text-white">${formatTaka(sell)}</span>
-              </div>
-              <div>
-                <span class="text-[#8d9292] block">পেয়েছি</span>
-                <span class="font-semibold text-mint">${formatTaka(paid)}</span>
-              </div>
-              <div>
-                <span class="text-[#8d9292] block">বাকি</span>
-                <span class="font-semibold ${due > 0 ? 'text-amber-400' : 'text-gray-400'}">${formatTaka(Math.max(0, due))}</span>
-              </div>
-              <div class="col-span-2 sm:col-span-1">
-                <span class="text-[#8d9292] block">লাভ</span>
-                <span class="font-semibold ${profit >= 0 ? 'text-mint' : 'text-rose-400'}">${formatTaka(profit)}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>যাত্রী</th>
+                <th>PNR</th>
+                <th>আইটা</th>
+                <th>গন্তব্য</th>
+                <th>কেনা</th>
+                <th>বিক্রয়</th>
+                <th>জমা</th>
+                <th>বাকি</th>
+                <th>লাভ</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map((t) => {
+                const due = Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0));
+                const profit = (t.sellPrice || 0) - (t.buyPrice || 0);
+                return `
+                  <tr>
+                    <td>${formatDisplayDate(t.issueDate)}</td>
+                    <td>${t.passengerName || "-"}</td>
+                    <td><strong>${t.pnr || "-"}</strong></td>
+                    <td>${t.iata || "-"}</td>
+                    <td>${t.destination || "-"}</td>
+                    <td>${formatBdt(t.buyPrice)}</td>
+                    <td>${formatBdt(t.sellPrice)}</td>
+                    <td>${formatBdt(t.paidAmount)}</td>
+                    <td style="color:var(--amber);font-weight:700;">${formatBdt(due)}</td>
+                    <td style="color:var(--green);font-weight:700;">${formatBdt(profit)}</td>
+                    <td>
+                      <button type="button" class="btn" onclick="editTicket('${t.id}')">এডিট</button>
+                      <button type="button" class="btn btn-danger" onclick="deleteTicket('${t.id}')">মুছুন</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
-    // =========================================================================
-    // TAB 2: REFUNDS LOGIC & RENDERING
-    // =========================================================================
-    function updateLiveRefundCalc() {
-      const vendor = parseFloat(document.getElementById('refund-vendor-amt').value) || 0;
-      const customer = parseFloat(document.getElementById('refund-customer-amt').value) || 0;
-      const net = vendor - customer;
-      const el = document.getElementById('live-refund-profit');
-      el.textContent = formatTaka(net);
-      el.className = net >= 0 ? 'font-semibold text-mint' : 'font-semibold text-rose-400';
-    }
-
-    function prefillRefundFromTicket() {
-      const ticketId = document.getElementById('refund-ticket-select').value;
-      if (!ticketId) return;
-      const t = appState.tickets.find(item => item.id === ticketId);
+    window.editTicket = function (id) {
+      const t = state.tickets.find((x) => x.id === id);
       if (!t) return;
+      editingTicketId = id;
+      document.getElementById("passengerName").value = t.passengerName || "";
+      document.getElementById("ticketPnr").value = t.pnr || "";
+      document.getElementById("passengerPhone").value = t.phone || "";
+      document.getElementById("passportNo").value = t.passport || "";
+      document.getElementById("iataSource").value = t.iata || "";
+      document.getElementById("destination").value = t.destination || "";
+      document.getElementById("buyPrice").value = t.buyPrice || "";
+      document.getElementById("sellPrice").value = t.sellPrice || "";
+      document.getElementById("paidAmount").value = t.paidAmount || "";
+      document.getElementById("issueDate").value = t.issueDate || state.selectedDate;
+      document.getElementById("travelDate").value = t.travelDate || "";
+      document.getElementById("returnDate").value = t.returnDate || "";
+      document.getElementById("saveTicketBtn").textContent = "আপডেট করুন";
+      updateFormPreview();
+      document.querySelector('.tab-btn[data-tab="ticket"]').click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
-      document.getElementById('refund-passenger').value = t.passengerName || '';
-      document.getElementById('refund-pnr').value = t.pnr || '';
-      document.getElementById('refund-iata').value = t.iata || '';
-      document.getElementById('refund-vendor-amt').value = t.buyPrice || '';
-      document.getElementById('refund-customer-amt').value = t.paidAmount || '';
-      updateLiveRefundCalc();
-    }
-
-    function handleRefundSubmit(e) {
-      e.preventDefault();
-      const ticketId = document.getElementById('refund-ticket-select').value;
-      const date = document.getElementById('refund-date').value || getTodayISO();
-      const passengerName = document.getElementById('refund-passenger').value.trim();
-      const pnr = document.getElementById('refund-pnr').value.trim().toUpperCase();
-      const iata = document.getElementById('refund-iata').value.trim();
-      const vendorAmount = parseFloat(document.getElementById('refund-vendor-amt').value) || 0;
-      const customerAmount = parseFloat(document.getElementById('refund-customer-amt').value) || 0;
-      const note = document.getElementById('refund-note').value.trim();
-
-      const newRefund = {
-        id: 'ref_' + Date.now(),
-        ticketId: ticketId || null,
-        date,
-        passengerName,
-        pnr,
-        iata,
-        vendorAmount,
-        customerAmount,
-        note
-      };
-
-      appState.refunds.unshift(newRefund);
-
-      // Mark ticket as refunded if linked or PNR matches
-      if (ticketId) {
-        const t = appState.tickets.find(item => item.id === ticketId);
-        if (t) t.refunded = true;
-      } else {
-        const matched = appState.tickets.find(item => item.pnr === pnr && !item.refunded);
-        if (matched) matched.refunded = true;
-      }
-
+    window.deleteTicket = function (id) {
+      state.tickets = state.tickets.filter((x) => x.id !== id);
       saveState();
-      document.getElementById('refund-form').reset();
-      setFormDateField('refund-date', selectedDailyDate || getTodayISO());
-      updateLiveRefundCalc();
-      refreshAllViews();
-      showToast('রিফান্ড হিসাব সংরক্ষিত হয়েছে');
-    }
+      renderAll();
+    };
 
-    function deleteRefund(id) {
-      showConfirmModal('রিফান্ড মুছুন', 'আপনি কি এই রিফান্ড রেকর্ডটি মুছে ফেলতে চান?', () => {
-        const ref = appState.refunds.find(r => r.id === id);
-        if (ref && ref.ticketId) {
-          const t = appState.tickets.find(item => item.id === ref.ticketId);
-          if (t) t.refunded = false;
-        }
-        appState.refunds = appState.refunds.filter(r => r.id !== id);
-        saveState();
-        refreshAllViews();
-        showToast('রিফান্ড রেকর্ড মুছে ফেলা হয়েছে');
-      });
-    }
+    window.deleteRefund = function (id) {
+      state.refunds = state.refunds.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    window.deleteAdj = function (id) {
+      state.sheetAdjustments = state.sheetAdjustments.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+    };
 
     function renderRefundsTab() {
-      // Populate ticket selector
-      const sel = document.getElementById('refund-ticket-select');
-      const activeTickets = appState.tickets.filter(t => !t.refunded);
-      sel.innerHTML = `<option value="">-- টিকেট বাছাই করুন অথবা নিচে লিখুন --</option>` +
-        activeTickets.map(t => `<option value="${t.id}">${escapeHTML(t.passengerName)} (${escapeHTML(t.pnr)}) - বিক্রয়: ${formatTaka(t.sellPrice)}</option>`).join('');
-
-      // Summary
-      let totalVendor = 0;
-      let totalCustomer = 0;
-      appState.refunds.forEach(r => {
-        totalVendor += Number(r.vendorAmount) || 0;
-        totalCustomer += Number(r.customerAmount) || 0;
-      });
-      const totalNet = totalVendor - totalCustomer;
-
-      document.getElementById('ref-sum-count').textContent = toBanglaDigits(appState.refunds.length);
-      document.getElementById('ref-sum-vendor').textContent = formatTaka(totalVendor);
-      document.getElementById('ref-sum-customer').textContent = formatTaka(totalCustomer);
-      document.getElementById('ref-sum-profit').textContent = formatTaka(totalNet);
-
-      // List
-      const listEl = document.getElementById('refunds-list-container');
-      if (appState.refunds.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-[#1b1c1c] border border-cardBorder rounded-[14px] py-6 px-4 text-center text-[14px] text-[#8d9292]">
-            এখনো কোনো রিফান্ড রেকর্ড নেই।
-          </div>
-        `;
+      const list = getScopedRefunds();
+      const container = document.getElementById("refundListContainer");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-box">কোনো রিফান্ড এন্ট্রি পাওয়া যায়নি।</div>`;
         return;
       }
-
-      listEl.innerHTML = appState.refunds.map(r => {
-        const net = (Number(r.vendorAmount) || 0) - (Number(r.customerAmount) || 0);
-        return `
-          <div class="bg-cardBg border border-cardBorder rounded-[14px] p-4 flex flex-col gap-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold text-white text-[15px]">${escapeHTML(r.passengerName)}</span>
-                  <span class="px-2 py-0.5 rounded bg-inputBg border border-inputBorder text-xs font-mono text-sky-400">PNR: ${escapeHTML(r.pnr)}</span>
-                  <span class="text-xs text-[#9ea3a3]">${formatDateBn(r.date)}</span>
-                </div>
-                ${r.iata || r.note ? `<p class="text-xs text-[#9ea3a3] mt-1">${r.iata ? `আইটা: ${escapeHTML(r.iata)} • ` : ''}${escapeHTML(r.note || '')}</p>` : ''}
-              </div>
-              <button onclick="deleteRefund('${r.id}')" class="px-2.5 py-1 rounded-[8px] bg-tabInactive hover:bg-rose-950/60 text-rose-400 border border-tabBorder text-xs cursor-pointer">
-                🗑️
-              </button>
-            </div>
-            <div class="grid grid-cols-3 gap-2 bg-inputBg/80 border border-inputBorder rounded-[10px] p-2.5 text-xs">
-              <div>
-                <span class="text-[#8d9292] block">আইটা থেকে ফেরত</span>
-                <span class="font-semibold text-mint">${formatTaka(r.vendorAmount)}</span>
-              </div>
-              <div>
-                <span class="text-[#8d9292] block">যাত্রীকে ফেরত</span>
-                <span class="font-semibold text-amber-400">${formatTaka(r.customerAmount)}</span>
-              </div>
-              <div>
-                <span class="text-[#8d9292] block">সার্ভিস চার্জ / লাভ</span>
-                <span class="font-semibold ${net >= 0 ? 'text-mint' : 'text-rose-400'}">${formatTaka(net)}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>PNR</th>
+                <th>বিবরণ</th>
+                <th>রিফান্ড প্রফিট</th>
+                <th>সমন্বয়</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((r) => `
+                <tr>
+                  <td>${formatDisplayDate(r.date)}</td>
+                  <td><strong>${r.pnr}</strong></td>
+                  <td>${r.note}</td>
+                  <td style="color:var(--green);font-weight:700;">${formatBdt(r.profit)}</td>
+                  <td>${formatBdt(r.adjust)}</td>
+                  <td><button type="button" class="btn btn-danger" onclick="deleteRefund('${r.id}')">মুছুন</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
-    // =========================================================================
-    // TAB 3: REPORTS LOGIC & RENDERING
-    // =========================================================================
-    function renderReports() {
-      const fromDate = document.getElementById('report-from').value;
-      const toDate = document.getElementById('report-to').value;
-      const iataSelect = document.getElementById('report-iata-filter');
-      const selectedIata = iataSelect.value;
+    function getFilteredReportData() {
+      const start = document.getElementById("reportStartDate").value;
+      const end = document.getElementById("reportEndDate").value;
+      const iata = document.getElementById("reportIataFilter").value;
 
-      // Populate IATA dropdown dynamically
-      const uniqueIatas = [...new Set(appState.tickets.map(t => t.iata).filter(Boolean))];
-      iataSelect.innerHTML = `<option value="all">সব আইটা</option>` +
-        uniqueIatas.map(i => `<option value="${escapeHTML(i)}" ${i === selectedIata ? 'selected' : ''}>${escapeHTML(i)}</option>`).join('');
-
-      const filteredTickets = appState.tickets.filter(t => {
-        if (fromDate && t.issueDate && t.issueDate < fromDate) return false;
-        if (toDate && t.issueDate && t.issueDate > toDate) return false;
-        if (selectedIata !== 'all' && t.iata !== selectedIata) return false;
+      const tickets = state.tickets.filter((t) => {
+        if (start && t.issueDate < start) return false;
+        if (end && t.issueDate > end) return false;
+        if (iata && iata !== "ALL" && t.iata !== iata) return false;
         return true;
       });
 
-      const filteredRefunds = appState.refunds.filter(r => {
-        if (fromDate && r.date && r.date < fromDate) return false;
-        if (toDate && r.date && r.date > toDate) return false;
-        if (selectedIata !== 'all' && r.iata !== selectedIata) return false;
+      const refunds = state.refunds.filter((r) => {
+        if (start && r.date < start) return false;
+        if (end && r.date > end) return false;
         return true;
       });
 
-      let count = 0, sell = 0, buy = 0, paid = 0, due = 0, profit = 0;
+      const sheetDate = start || state.selectedDate;
+      const adjustments = state.sheetAdjustments.filter((a) => {
+        if (start && end) return a.date >= start && a.date <= end;
+        return a.date === sheetDate;
+      });
+
+      return { tickets, refunds, adjustments, sheetDate };
+    }
+
+    function renderReportTab() {
+      // Update IATA filter options
+      const iataSelect = document.getElementById("reportIataFilter");
+      const currentIata = iataSelect.value || "ALL";
+      const allIatas = Array.from(new Set(state.tickets.map((t) => t.iata).filter(Boolean)));
+      iataSelect.innerHTML = `<option value="ALL">সব আইটা</option>` +
+        allIatas.map((code) => `<option value="${code}">${code}</option>`).join("");
+      iataSelect.value = allIatas.includes(currentIata) ? currentIata : "ALL";
+
+      const { tickets, refunds, adjustments } = getFilteredReportData();
+
+      const sellTotal = tickets.reduce((s, t) => s + (t.sellPrice || 0), 0);
+      const buyTotal = tickets.reduce((s, t) => s + (t.buyPrice || 0), 0);
+      const paidTotal = tickets.reduce((s, t) => s + (t.paidAmount || 0), 0);
+      const dueTotal = tickets.reduce((s, t) => s + Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0)), 0);
+      const ticketProfit = tickets.reduce((s, t) => s + ((t.sellPrice || 0) - (t.buyPrice || 0)), 0);
+      const refundProfit = refunds.reduce((s, r) => s + (r.profit || 0), 0);
+
+      document.getElementById("repTicketCount").textContent = `${tickets.length.toString().replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d])} টি`;
+      document.getElementById("repSellTotal").textContent = formatBdt(sellTotal);
+      document.getElementById("repBuyTotal").textContent = formatBdt(buyTotal);
+      document.getElementById("repPaidTotal").textContent = formatBdt(paidTotal);
+      document.getElementById("repDueTotal").textContent = formatBdt(dueTotal);
+      document.getElementById("repNetProfit").textContent = formatBdt(ticketProfit + refundProfit);
+
+      // Render adjustments list
+      const adjContainer = document.getElementById("sheetAdjList");
+      if (adjustments.length === 0) {
+        adjContainer.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">এই তারিখের জন্য কোনো অতিরিক্ত সমন্বয় যোগ করা হয়নি।</div>`;
+      } else {
+        adjContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>তারিখ</th><th>আইটেম</th><th>পরিমাণ</th><th>অ্যাকশন</th></tr>
+              </thead>
+              <tbody>
+                ${adjustments.map((a) => `
+                  <tr>
+                    <td>${formatSheetDate(a.date)}</td>
+                    <td><strong>${a.label}</strong></td>
+                    <td>${formatBdt(a.amount)}</td>
+                    <td><button type="button" class="btn btn-danger" onclick="deleteAdj('${a.id}')">মুছুন</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Render IATA breakdown
       const iataMap = {};
-
-      filteredTickets.forEach(t => {
-        if (t.refunded) return;
-        count++;
-        const s = Number(t.sellPrice) || 0;
-        const b = Number(t.buyPrice) || 0;
-        const p = Number(t.paidAmount) || 0;
-        const d = Math.max(0, s - p);
-        const pr = s - b;
-
-        sell += s;
-        buy += b;
-        paid += p;
-        due += d;
-        profit += pr;
-
-        const key = t.iata || 'অনির্ধারিত আইটা';
-        if (!iataMap[key]) iataMap[key] = { count: 0, buy: 0, sell: 0, profit: 0 };
-        iataMap[key].count++;
-        iataMap[key].buy += b;
-        iataMap[key].sell += s;
-        iataMap[key].profit += pr;
+      tickets.forEach((t) => {
+        const k = t.iata || "GENERAL";
+        if (!iataMap[k]) iataMap[k] = { count: 0, buy: 0, sell: 0, profit: 0 };
+        iataMap[k].count += 1;
+        iataMap[k].buy += t.buyPrice || 0;
+        iataMap[k].sell += t.sellPrice || 0;
+        iataMap[k].profit += (t.sellPrice || 0) - (t.buyPrice || 0);
       });
 
-      filteredRefunds.forEach(r => {
-        const refPr = (Number(r.vendorAmount) || 0) - (Number(r.customerAmount) || 0);
-        profit += refPr;
-        const key = r.iata || 'অনির্ধারিত আইটা';
-        if (!iataMap[key]) iataMap[key] = { count: 0, buy: 0, sell: 0, profit: 0 };
-        iataMap[key].profit += refPr;
-      });
-
-      document.getElementById('rep-count').textContent = `${toBanglaDigits(count)} টি`;
-      document.getElementById('rep-sell').textContent = formatTaka(sell);
-      document.getElementById('rep-buy').textContent = formatTaka(buy);
-      document.getElementById('rep-paid').textContent = formatTaka(paid);
-      document.getElementById('rep-due').textContent = formatTaka(due);
-      document.getElementById('rep-net-profit').textContent = formatTaka(profit);
-
-      const tbody = document.getElementById('rep-iata-tbody');
-      const keys = Object.keys(iataMap);
-      if (keys.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-[#8d9292]">কোনো তথ্য পাওয়া যায়নি</td></tr>`;
-      } else {
-        tbody.innerHTML = keys.map(k => {
-          const row = iataMap[k];
-          return `
-            <tr class="hover:bg-inputBg/50">
-              <td class="py-2.5 px-2 font-medium text-white">${escapeHTML(k)}</td>
-              <td class="py-2.5 px-2 text-center text-gray-300">${toBanglaDigits(row.count)}</td>
-              <td class="py-2.5 px-2 text-right text-gray-300">${formatTaka(row.buy)}</td>
-              <td class="py-2.5 px-2 text-right text-white">${formatTaka(row.sell)}</td>
-              <td class="py-2.5 px-2 text-right font-semibold ${row.profit >= 0 ? 'text-mint' : 'text-rose-400'}">${formatTaka(row.profit)}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    function exportCSV() {
-      if (appState.tickets.length === 0) {
-        showToast('ডাউনলোড করার মতো কোনো টিকেট নেই');
-        return;
-      }
-      const headers = ['Passenger Name', 'PNR', 'Phone', 'Passport', 'IATA', 'Destination', 'Buy Price', 'Sell Price', 'Paid', 'Due', 'Profit', 'Issue Date', 'Departure Date', 'Return Date', 'Status'];
-      const rows = appState.tickets.map(t => {
-        const due = Math.max(0, (Number(t.sellPrice) || 0) - (Number(t.paidAmount) || 0));
-        const profit = (Number(t.sellPrice) || 0) - (Number(t.buyPrice) || 0);
-        const status = t.refunded ? 'Refunded' : (due > 0 ? 'Due' : 'Paid');
-        return [
-          t.passengerName, t.pnr, t.phone, t.passport, t.iata, t.destination,
-          t.buyPrice, t.sellPrice, t.paidAmount, due, profit,
-          t.issueDate, t.departDate, t.returnDate, status
-        ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(',');
-      });
-
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ticket_hisab_${getTodayISO()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV ফাইল ডাউনলোড হয়েছে');
-    }
-
-    // =========================================================================
-    // TAB 4: DUE PAYMENTS / COLLECTION LOGIC & RENDERING
-    // =========================================================================
-    function renderPaymentsTab() {
-      const dueTickets = appState.tickets.filter(t => !t.refunded && ((Number(t.sellPrice) || 0) - (Number(t.paidAmount) || 0)) > 0);
-
-      let totalDue = 0;
-      dueTickets.forEach(t => {
-        totalDue += ((Number(t.sellPrice) || 0) - (Number(t.paidAmount) || 0));
-      });
-
-      document.getElementById('pay-total-due').textContent = formatTaka(totalDue);
-      document.getElementById('pay-due-count').textContent = `${toBanglaDigits(dueTickets.length)} টি`;
-
-      // Populate select dropdown
-      const sel = document.getElementById('pay-ticket-select');
-      const currentVal = sel.value;
-      sel.innerHTML = `<option value="">-- যাত্রী বাছাই করুন --</option>` +
-        dueTickets.map(t => {
-          const d = (Number(t.sellPrice) || 0) - (Number(t.paidAmount) || 0);
-          return `<option value="${t.id}" ${t.id === currentVal ? 'selected' : ''}>${escapeHTML(t.passengerName)} (${escapeHTML(t.pnr)}) - বাকি: ${formatTaka(d)}</option>`;
-        }).join('');
-
-      onSelectDueTicket();
-
-      // Render due cards
-      const dueListEl = document.getElementById('due-tickets-list');
-      if (dueTickets.length === 0) {
-        dueListEl.innerHTML = `
-          <div class="bg-[#1b1c1c] border border-cardBorder rounded-[14px] py-5 px-4 text-center text-[14px] text-[#8d9292]">
-            আলহামদুলিল্লাহ! কোনো যাত্রীর কাছে টাকা বাকি নেই।
+      const iataKeys = Object.keys(iataMap);
+      const iataContainer = document.getElementById("iataSummaryContainer");
+      if (iataKeys.length === 0) {
+        iataContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>আইটার নাম</th><th>টিকেট</th><th>কেনা দাম</th><th>বিক্রয় দাম</th><th>লাভ</th></tr>
+              </thead>
+            </table>
           </div>
+          <div class="empty-box" style="border-top:none;border-radius:0 0 10px 10px;">কোনো তথ্য পাওয়া যায়নি</div>
         `;
       } else {
-        dueListEl.innerHTML = dueTickets.map(t => {
-          const sell = Number(t.sellPrice) || 0;
-          const paid = Number(t.paidAmount) || 0;
-          const due = sell - paid;
-          return `
-            <div class="bg-cardBg border border-cardBorder rounded-[13px] p-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-white text-[15px]">${escapeHTML(t.passengerName)}</span>
-                  <span class="text-xs font-mono px-2 py-0.5 rounded bg-inputBg border border-inputBorder text-mint">${escapeHTML(t.pnr)}</span>
-                </div>
-                <div class="text-xs text-[#9ea3a3] mt-1">
-                  মোট দাম: ${formatTaka(sell)} • জমা: <span class="text-mint">${formatTaka(paid)}</span> • বাকি: <span class="text-amber-400 font-bold">${formatTaka(due)}</span>
-                </div>
-              </div>
-              <button onclick="selectTicketForDuePay('${t.id}', ${due})"
-                class="px-3.5 py-2 rounded-[9px] bg-mint hover:bg-mintHover text-mintDarkText font-bold text-xs transition cursor-pointer">
-                টাকা জমা নিন
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Render payment history
-      const histEl = document.getElementById('payment-history-list');
-      if (appState.payments.length === 0) {
-        histEl.innerHTML = `<p class="text-[#8d9292] text-center py-3">এখনো কোনো পরিশোধের রেকর্ড নেই।</p>`;
-      } else {
-        histEl.innerHTML = appState.payments.slice(0, 20).map(p => `
-          <div class="flex items-center justify-between py-2 border-b border-cardBorder/60 last:border-none">
-            <div>
-              <span class="font-semibold text-gray-200">${escapeHTML(p.passengerName)}</span>
-              <span class="text-xs text-[#8d9292] ml-1.5">(${escapeHTML(p.pnr)})</span>
-              <span class="block text-[11.5px] text-[#8d9292]">${formatDateBn(p.date)} ${p.note ? `• ${escapeHTML(p.note)}` : ''}</span>
-            </div>
-            <span class="font-bold text-mint">+ ${formatTaka(p.amount)}</span>
+        iataContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>আইটার নাম</th><th>টিকেট</th><th>কেনা দাম</th><th>বিক্রয় দাম</th><th>লাভ</th></tr>
+              </thead>
+              <tbody>
+                ${iataKeys.map((k) => `
+                  <tr>
+                    <td><strong>${k}</strong></td>
+                    <td>${iataMap[k].count}</td>
+                    <td>${formatBdt(iataMap[k].buy)}</td>
+                    <td>${formatBdt(iataMap[k].sell)}</td>
+                    <td style="color:var(--green);font-weight:700;">${formatBdt(iataMap[k].profit)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
           </div>
-        `).join('');
-      }
-    }
-
-    function selectTicketForDuePay(id, dueAmount) {
-      const sel = document.getElementById('pay-ticket-select');
-      sel.value = id;
-      onSelectDueTicket();
-      document.getElementById('pay-amount-input').value = dueAmount;
-      document.getElementById('pay-amount-input').focus();
-    }
-
-    function onSelectDueTicket() {
-      const id = document.getElementById('pay-ticket-select').value;
-      const infoEl = document.getElementById('pay-selected-info');
-      if (!id) {
-        infoEl.classList.add('hidden');
-        return;
-      }
-      const t = appState.tickets.find(item => item.id === id);
-      if (!t) return;
-      const due = Math.max(0, (Number(t.sellPrice) || 0) - (Number(t.paidAmount) || 0));
-      infoEl.textContent = `নির্বাচিত যাত্রী: ${t.passengerName} | বর্তমান বাকি: ${formatTaka(due)}`;
-      infoEl.classList.remove('hidden');
-    }
-
-    function handleDuePaymentSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('pay-ticket-select').value;
-      const amount = parseFloat(document.getElementById('pay-amount-input').value) || 0;
-
-      if (!id || amount <= 0) {
-        showToast('সঠিক যাত্রী ও টাকার পরিমাণ দিন');
-        return;
+        `;
       }
 
-      const t = appState.tickets.find(item => item.id === id);
-      if (!t) return;
+      buildPrintSheet(tickets, refunds, adjustments);
+    }
 
-      t.paidAmount = (Number(t.paidAmount) || 0) + amount;
+    // Build Spreadsheet Print Layout matching Image 15/16
+    function buildPrintSheet(tickets, refunds, adjustments) {
+      const tbl = document.getElementById("printSheetTable");
+      const start = document.getElementById("reportStartDate").value;
+      const dateLabel = start ? formatSheetDate(start) : formatSheetDate(state.selectedDate);
 
-      appState.payments.unshift({
-        id: 'pay_' + Date.now(),
-        ticketId: t.id,
-        passengerName: t.passengerName,
-        pnr: t.pnr,
-        amount: amount,
-        date: selectedDailyDate || getTodayISO(),
-        note: 'বকেয়া পরিশোধ'
+      let rowsHtml = `
+        <tr>
+          <td style="width:28%;"></td>
+          <td class="sheet-date-hdr" style="width:20%;">${dateLabel}</td>
+          <td style="width:16%;"></td>
+          <td class="sheet-profit-hdr" style="width:16%;">PROFIT</td>
+          <td style="width:20%;"></td>
+        </tr>
+      `;
+
+      let runningAmt = 0;
+      let runningProfit = 0;
+
+      tickets.forEach((t) => {
+        const amt = Number(t.sellPrice) || 0;
+        const profit = (Number(t.sellPrice) || 0) - (Number(t.buyPrice) || 0);
+        runningAmt += amt;
+        runningProfit += profit;
+        const code = t.pnr || t.passport || t.passengerName || "";
+        rowsHtml += `
+          <tr>
+            <td></td>
+            <td></td>
+            <td class="sheet-amt">${formatSheetNum(amt)}</td>
+            <td class="sheet-profit">${formatSheetNum(profit)}</td>
+            <td class="sheet-code">${code}</td>
+          </tr>
+        `;
       });
 
-      saveState();
-      document.getElementById('pay-amount-input').value = '';
-      document.getElementById('pay-ticket-select').value = '';
-      refreshAllViews();
-      showToast(`${formatTaka(amount)} সফলভাবে জমা হয়েছে`);
+      refunds.forEach((r) => {
+        const rProfit = Number(r.profit) || 0;
+        runningProfit += rProfit;
+        const title = r.note ? r.note.toUpperCase() : `${r.pnr} REFUND PROFIT`;
+        rowsHtml += `
+          <tr>
+            <td class="sheet-label">${title}</td>
+            <td></td>
+            <td class="sheet-amt">0</td>
+            <td class="sheet-profit">${formatSheetNum(rProfit)}</td>
+            <td></td>
+          </tr>
+        `;
+      });
+
+      rowsHtml += `
+        <tr class="sheet-total-row">
+          <td></td>
+          <td class="sheet-label">TOTAL</td>
+          <td class="sheet-amt">${formatSheetNum(runningAmt)}</td>
+          <td class="sheet-profit">${formatSheetNum(runningProfit)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      let runningBalance = runningAmt;
+      adjustments.forEach((adj) => {
+        const val = Number(adj.amount) || 0;
+        runningBalance = runningBalance - val;
+        const isBossCash = adj.label.toUpperCase().includes("BOSS");
+        rowsHtml += `
+          <tr>
+            <td class="sheet-label">${isBossCash ? "BOSS" : ""}</td>
+            <td class="sheet-label">${isBossCash ? adj.label.replace(/^BOSS\s*/i, "") || adj.label : ""}</td>
+            <td class="sheet-label">${!isBossCash ? adj.label : ""}</td>
+            <td class="sheet-amt">${formatSheetNum(val)}</td>
+            <td></td>
+          </tr>
+          <tr class="sheet-total-row">
+            <td></td>
+            <td class="sheet-label">TOTAL</td>
+            <td></td>
+            <td class="sheet-amt">${formatSheetNum(runningBalance)}</td>
+            <td></td>
+          </tr>
+        `;
+      });
+
+      tbl.innerHTML = rowsHtml;
     }
 
-    // =========================================================================
-    // BACKUP / RESTORE & DATALIST
-    // =========================================================================
-    function updateIataSuggestions() {
-      const dl = document.getElementById('iata-suggestions');
-      const uniqueIatas = [...new Set(appState.tickets.map(t => t.iata).filter(Boolean))];
-      dl.innerHTML = uniqueIatas.map(i => `<option value="${escapeHTML(i)}">`).join('');
+    function renderPaymentTab() {
+      const scoped = getScopedTickets();
+      const dueItems = scoped
+        .map((t) => ({ ...t, due: Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0)) }))
+        .filter((t) => t.due > 0);
+
+      const totalDue = dueItems.reduce((s, t) => s + t.due, 0);
+      document.getElementById("payTotalDue").textContent = formatBdt(totalDue);
+      document.getElementById("payDueCount").textContent = `${dueItems.length.toString().replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d])} টি`;
+
+      const select = document.getElementById("duePassengerSelect");
+      select.innerHTML = `<option value="">-- যাত্রী বাছাই করুন --</option>` +
+        dueItems.map((t) => `<option value="${t.id}">${t.passengerName || "যাত্রী"} (${t.pnr || "PNR"}) — বাকি ${formatBdt(t.due)}</option>`).join("");
+
+      const container = document.getElementById("dueTicketsContainer");
+      if (dueItems.length === 0) {
+        container.innerHTML = `<div class="empty-box">আলহামদুলিল্লাহ! কোনো যাত্রীর কাছে টাকা বাকি নেই।</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>যাত্রী</th><th>PNR</th><th>মোট দাম</th><th>জমা দিয়েছে</th><th>বাকি</th></tr>
+            </thead>
+            <tbody>
+              ${dueItems.map((t) => `
+                <tr>
+                  <td>${t.passengerName || "-"}</td>
+                  <td><strong>${t.pnr || "-"}</strong></td>
+                  <td>${formatBdt(t.sellPrice)}</td>
+                  <td>${formatBdt(t.paidAmount)}</td>
+                  <td style="color:var(--amber);font-weight:700;">${formatBdt(t.due)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
-    function downloadJSONBackup() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+    function renderAll() {
+      document.getElementById("dailyDateText").textContent = formatDisplayDate(state.selectedDate);
+      document.getElementById("modeDailyBtn").classList.toggle("active", state.viewMode === "daily");
+      document.getElementById("modeAllBtn").classList.toggle("active", state.viewMode === "all");
+      renderTicketsTab();
+      renderRefundsTab();
+      renderReportTab();
+      renderPaymentTab();
+    }
+
+    // Print & CSV
+    document.getElementById("printReportBtn").addEventListener("click", () => {
+      const { tickets, refunds, adjustments } = getFilteredReportData();
+      buildPrintSheet(tickets, refunds, adjustments);
+      window.print();
+    });
+
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      const { tickets } = getFilteredReportData();
+      const headers = ["Date", "Passenger", "PNR", "IATA", "Destination", "Buy", "Sell", "Paid", "Due", "Profit"];
+      const lines = [headers.join(",")];
+      tickets.forEach((t) => {
+        const due = Math.max(0, (t.sellPrice || 0) - (t.paidAmount || 0));
+        const profit = (t.sellPrice || 0) - (t.buyPrice || 0);
+        lines.push([
+          t.issueDate,
+          `"${(t.passengerName || "").replace(/"/g, '""')}"`,
+          t.pnr || "",
+          t.iata || "",
+          t.destination || "",
+          t.buyPrice || 0,
+          t.sellPrice || 0,
+          t.paidAmount || 0,
+          due,
+          profit
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `ticket_hisab_backup_${getTodayISO()}.json`;
+      a.download = `ticket-report-${state.selectedDate}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      closeBackupModal();
-      showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
-    }
+    });
 
-    function restoreJSONBackup(event) {
-      const file = event.target.files[0];
+    // Backup & Restore JSON
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ticket-hisab-backup-${toIsoDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("restoreBtn").addEventListener("click", () => {
+      document.getElementById("restoreFileInput").click();
+    });
+
+    document.getElementById("restoreFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.tickets)) {
-            appState.tickets = parsed.tickets;
-            appState.refunds = Array.isArray(parsed.refunds) ? parsed.refunds : [];
-            appState.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
+          const imported = JSON.parse(reader.result);
+          if (imported && Array.isArray(imported.tickets)) {
+            state = {
+              selectedDate: imported.selectedDate || state.selectedDate,
+              viewMode: imported.viewMode || "daily",
+              tickets: imported.tickets,
+              refunds: Array.isArray(imported.refunds) ? imported.refunds : [],
+              sheetAdjustments: Array.isArray(imported.sheetAdjustments) ? imported.sheetAdjustments : []
+            };
             saveState();
-            refreshAllViews();
-            closeBackupModal();
-            showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
-          } else {
-            showToast('সঠিক ব্যাকআপ ফাইল নয়');
+            renderAll();
           }
-        } catch (err) {
-          showToast('ফাইল পড়তে সমস্যা হয়েছে');
-        }
+        } catch (err) {}
       };
       reader.readAsText(file);
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function refreshAllViews() {
-      updateSummaryCards();
-      renderTicketsList();
-      updateIataSuggestions();
-      renderRefundsTab();
-      renderReports();
-      renderPaymentsTab();
-    }
-
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      initCalendarYears();
-      const today = getTodayISO();
-      selectedDailyDate = today;
-      document.getElementById('daily-date-label').textContent = formatDisplayDateEng(today);
-      setFormDateField('issueDate', today);
-      setFormDateField('departDate', '');
-      setFormDateField('returnDate', '');
-      setFormDateField('refund-date', today);
-      setFormDateField('report-from', '');
-      setFormDateField('report-to', '');
-      updateLiveFormCalc();
-      refreshAllViews();
     });
+
+    // Initial setup
+    document.getElementById("issueDate").value = state.selectedDate;
+    document.getElementById("refundDate").value = state.selectedDate;
+    updateFormPreview();
+    renderAll();
   </script>
 </body>
 </html>
